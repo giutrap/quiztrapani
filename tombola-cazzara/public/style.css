@@ -534,3 +534,14 @@
   #host .host-sidebar .player-chip { padding: 5px 9px; font-size: 10px; }
   #host .host-sidebar .win-line { padding: 6px 9px; margin: 3px 0; font-size: 10px; }
 }
+
+
+/* Riduzione uniforme del 20% della regia desktop: mantiene tutta la larghezza,
+   ma compatta proporzioni, altezze, spazi e tipografia a zoom browser 100%. */
+@media (min-width: 1100px) {
+  #host .host-layout {
+    zoom: .8;
+    width: 125%;
+    max-width: none;
+  }
+}
