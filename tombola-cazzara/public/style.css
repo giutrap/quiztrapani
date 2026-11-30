@@ -67,3 +67,88 @@
  .jingle-column .jingle-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .host-sidebar{grid-column:1;display:grid;grid-template-columns:1fr}
 }
+
+
+/* Layout regia ottimizzato per monitor desktop 16:9 */
+@media (min-width: 1250px) {
+  #host .host-layout {
+    width: 100%;
+    max-width: 1680px;
+    margin: 0 auto;
+    grid-template-columns: 138px 226px minmax(0, 1fr) 218px;
+    gap: 12px;
+    align-items: start;
+  }
+  #host .jingle-column .jingle-panel {
+    padding: 9px 7px;
+    border-radius: 12px;
+  }
+  #host .jingle-column .jingle-heading strong { font-size: 16px; }
+  #host .jingle-column .jingle-heading span { font-size: 8px; }
+  #host .jingle-column .jingle-grid { gap: 5px; }
+  #host .jingle-column .jingle-slot { padding: 4px; }
+  #host .jingle-column .jingle-play {
+    padding: 8px 2px;
+    font-size: 9px;
+    letter-spacing: -.2px;
+  }
+  #host .jingle-column .jingle-slot span { font-size: 7px; }
+
+  #host .control-panel {
+    padding: 15px 13px;
+    position: sticky;
+    top: 10px;
+  }
+  #host .room-code { font-size: 43px; letter-spacing: 3px; }
+  #host .qr-wrap { height: 148px; margin: 9px 0; }
+  #host .qr-wrap img { width: 132px; height: 132px; }
+  #host .control-panel .muted { font-size: 11px; line-height: 1.35; }
+  #host .control-panel select { padding: 10px; }
+  #host .draw-btn { padding: 15px 10px; min-height: 62px; font-size: 13px; }
+  #host .ambience-panel { padding: 9px; margin: 8px 0 10px; }
+  #host .ambience-head strong { font-size: 15px; }
+  #host .ambience-head span { font-size: 9px; }
+  #host .ambience-upload, #host .ambience-toggle { padding: 8px 3px; font-size: 9px; }
+
+  #host .stage-panel {
+    min-width: 0;
+    padding: 13px;
+  }
+  #host .number-stage {
+    min-height: 220px;
+    padding: 14px 10px;
+    margin: 12px 0;
+  }
+  #host .number-stage > #stageNumber {
+    font-size: clamp(88px, 8vw, 128px);
+  }
+  #host .number-stage .smorfia-meaning { font-size: clamp(20px, 2vw, 28px); }
+  #host .number-stage .smorfia-joke { font-size: 14px; line-height: 1.25; }
+  #host .stage-panel .board {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 5px;
+    margin: 10px 0 14px;
+  }
+  #host .stage-panel .ball {
+    aspect-ratio: auto;
+    height: clamp(38px, calc((100vh - 545px) / 9), 56px);
+    min-width: 0;
+    border-radius: 7px;
+    font-size: clamp(11px, .85vw, 14px);
+  }
+  #host .host-sidebar { gap: 10px; }
+  #host .side-panel {
+    padding: 12px;
+    border-radius: 14px;
+    box-shadow: 3px 4px 0 var(--ink);
+  }
+  #host .side-panel h3 { font-size: 16px; margin-bottom: 8px; }
+  #host .side-panel .player-chip { padding: 5px 8px; font-size: 10px; }
+  #host .side-panel .win-line { padding: 6px 8px; margin: 4px 0; font-size: 11px; }
+}
+@media (min-width: 1250px) and (max-height: 820px) {
+  #host .number-stage { min-height: 180px; }
+  #host .stage-panel .ball { height: 38px; }
+  #host .qr-wrap { height: 126px; }
+  #host .qr-wrap img { width: 112px; height: 112px; }
+}
