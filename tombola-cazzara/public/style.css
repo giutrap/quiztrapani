@@ -152,3 +152,181 @@
   #host .qr-wrap { height: 126px; }
   #host .qr-wrap img { width: 112px; height: 112px; }
 }
+
+
+/* Regia PC riprogettata: tabellone protagonista, controlli compatti sopra,
+   strumenti e riepiloghi allineati in un'unica fascia sotto. */
+@media (min-width: 1100px) {
+  #host .host-layout {
+    display: grid;
+    width: 100%;
+    max-width: 1900px;
+    margin: 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "controls controls controls"
+      "board board board"
+      "jingles players wins";
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  #host .control-panel {
+    grid-area: controls;
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    min-width: 0;
+  }
+  #host .control-panel .code-label {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 9px;
+  }
+  #host .control-panel .room-code {
+    flex: 0 0 auto;
+    font-size: 29px;
+    line-height: 1;
+    letter-spacing: 2px;
+    width: auto;
+  }
+  #host .control-panel .qr-wrap {
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
+    margin: 0;
+    border-radius: 7px;
+  }
+  #host .control-panel .qr-wrap img {
+    width: 52px;
+    height: 52px;
+  }
+  #host .control-panel > p.muted {
+    flex: 0 1 145px;
+    margin: 0;
+    font-size: 9px;
+    line-height: 1.25;
+  }
+  #host .control-panel .field-label {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 9px;
+  }
+  #host .control-panel select {
+    flex: 0 0 118px;
+    width: 118px;
+    padding: 8px;
+    font-size: 12px;
+  }
+  #host .control-panel .draw-btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 42px;
+    padding: 9px 18px;
+    font-size: 12px;
+    margin: 0;
+  }
+  #host .control-panel .ambience-panel {
+    flex: 0 1 245px;
+    margin: 0;
+    padding: 7px 9px;
+  }
+  #host .control-panel .ambience-head { margin: 0 0 5px; }
+  #host .control-panel .ambience-head strong { font-size: 13px; }
+  #host .control-panel .ambience-head span { font-size: 8px; }
+  #host .control-panel .ambience-controls { gap: 5px; }
+  #host .control-panel .ambience-upload,
+  #host .control-panel .ambience-toggle { padding: 6px 4px; font-size: 8px; }
+  #host .control-panel .ambience-volume { margin-top: 5px; font-size: 8px; }
+  #host .control-panel #finishBtn,
+  #host .control-panel #newGameBtn {
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0;
+    padding: 10px 13px;
+    font-size: 10px;
+  }
+  #host .control-panel #hostMessage {
+    flex: 1 1 130px;
+    min-width: 100px;
+    margin: 0;
+    font-size: 9px;
+  }
+
+  #host .stage-panel {
+    grid-area: board;
+    width: 100%;
+    min-width: 0;
+    padding: 16px 20px;
+  }
+  #host .number-stage {
+    min-height: 190px;
+    margin: 12px 0;
+    padding: 12px;
+  }
+  #host .number-stage > #stageNumber {
+    font-size: clamp(100px, 11vw, 170px);
+  }
+  #host .stage-panel .history {
+    margin: 8px 0;
+  }
+  #host .stage-panel .board {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: clamp(5px, .55vw, 10px);
+    margin: 10px 0 8px;
+  }
+  #host .stage-panel .ball {
+    height: clamp(44px, 5.2vw, 72px);
+    aspect-ratio: auto;
+    border-radius: 9px;
+    font-size: clamp(13px, 1vw, 17px);
+  }
+
+  #host .jingle-column {
+    grid-area: jingles;
+    min-width: 0;
+  }
+  #host .jingle-column .jingle-panel {
+    height: 100%;
+    margin: 0;
+    padding: 10px;
+  }
+  #host .jingle-column .jingle-heading { margin-bottom: 7px; }
+  #host .jingle-column .jingle-heading strong { font-size: 16px; }
+  #host .jingle-column .jingle-heading span { font-size: 8px; }
+  #host .jingle-column .jingle-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  #host .jingle-column .jingle-slot { padding: 5px; }
+  #host .jingle-column .jingle-play {
+    min-height: 32px;
+    padding: 6px 3px;
+    font-size: 9px;
+  }
+  #host .jingle-column .jingle-slot span { font-size: 7px; }
+
+  #host .host-sidebar {
+    display: contents;
+  }
+  #host .host-sidebar .players {
+    grid-area: players;
+    min-width: 0;
+  }
+  #host .host-sidebar .wins {
+    grid-area: wins;
+    min-width: 0;
+  }
+  #host .host-sidebar .side-panel {
+    height: 100%;
+    padding: 12px;
+    box-shadow: 3px 4px 0 var(--ink);
+  }
+  #host .host-sidebar .side-panel h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+}
