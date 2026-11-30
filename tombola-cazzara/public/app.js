@@ -10,6 +10,38 @@ function renderSmorfia(n){
  if(p){p.classList.toggle("hidden",!x);p.innerHTML=x?'<strong>'+escapeHtml(x.meaning)+'</strong><span>“'+escapeHtml(x.joke)+'”</span>':'';}
 }
 function show(id){sections.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
+
+/* Effetto suspense: rullo leggero di palline generato dal browser, senza file esterni. */
+let drawAudioContext=null, drawNoiseSource=null, drawNoiseGain=null, drawAudioNodes=[];
+async function startDrawRoll(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!drawAudioContext)drawAudioContext=new AudioCtx();
+  await drawAudioContext.resume();
+  stopDrawRoll();
+  const ctx=drawAudioContext, length=ctx.sampleRate*2, buffer=ctx.createBuffer(1,length,ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*0.7;
+  const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+  const filter=ctx.createBiquadFilter();filter.type="bandpass";filter.frequency.value=780;filter.Q.value=0.7;
+  const gain=ctx.createGain();gain.gain.value=0.0001;
+  const tremolo=ctx.createOscillator(), tremoloGain=ctx.createGain();
+  tremolo.frequency.value=13;tremoloGain.gain.value=0.055;
+  tremolo.connect(tremoloGain);tremoloGain.connect(gain.gain);
+  source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+  source.start();tremolo.start();
+  gain.gain.setTargetAtTime(0.13,ctx.currentTime,0.12);
+  drawNoiseSource=source;drawNoiseGain=gain;drawAudioNodes=[filter,tremolo,tremoloGain];
+ }catch(e){/* Audio facoltativo: l'estrazione deve funzionare anche se l'audio è bloccato. */}
+}
+function stopDrawRoll(){
+ if(!drawAudioContext||!drawNoiseSource)return;
+ const ctx=drawAudioContext,source=drawNoiseSource,gain=drawNoiseGain;
+ try{gain.gain.setTargetAtTime(0.0001,ctx.currentTime,0.035);source.stop(ctx.currentTime+0.18);}catch(e){}
+ drawNoiseSource=null;drawNoiseGain=null;drawAudioNodes=[];
+}
+
 function request(event,data){return new Promise(resolve=>socket.emit(event,data,resolve));}
 function renderBoard(numbers){const set=new Set(numbers||[]);$("board").innerHTML=Array.from({length:90},(_,i)=>i+1).map(n=>`<div class="ball ${set.has(n)?"out":""}">${n}</div>`).join("");}
 function renderState(g){
@@ -54,8 +86,10 @@ $("enterBtn").onclick=async()=>{
   renderCards(r.game.drawn);$("playerLast").textContent=r.game.currentNumber??"—";renderSmorfia(r.game.currentNumber);show("player");
 };
 $("drawBtn").onclick=async()=>{
+  startDrawRoll();
   const r=await request("host:draw",{code,hostKey});
-  if(!r.ok)$("hostMessage").textContent=r.error;else $("hostMessage").textContent="Bocce in movimento. Vietato sbirciare.";
+  if(!r.ok){stopDrawRoll();$("hostMessage").textContent=r.error;}
+  else $("hostMessage").textContent="Bocce in movimento. Vietato sbirciare.";
 };
 $("duration").onchange=async()=>{const r=await request("host:duration",{code,hostKey,duration:$("duration").value});if(!r.ok)$("hostMessage").textContent=r.error;};
 $("finishBtn").onclick=async()=>{if(confirm("Vuoi davvero chiudere la partita?")){const r=await request("host:finish",{code,hostKey});if(r.ok){$("hostMessage").textContent="Partita chiusa. Il banco ringrazia."; $("newGameBtn").classList.remove("hidden"); $("finishBtn").disabled=true;}}};
@@ -63,7 +97,7 @@ $("newGameBtn").onclick=()=>{localStorage.removeItem("tc_host");role=null;code=n
 socket.on("game:state",g=>{if(role==="host"&&g.code===code)renderState(g);});
 socket.on("draw:tick",d=>{if(role==="host"){$("timer").classList.remove("hidden");$("timer").textContent=d.seconds;}if(role==="player"){$("playerTimer").classList.remove("hidden");$("playerTimer").textContent=d.seconds;$("playerStatus").textContent="SUSPENSE! Il numero sta arrivando…";}});
 socket.on("draw:suspense",d=>{if(role==="player"){$("playerTimer").classList.remove("hidden");$("playerTimer").textContent=d.seconds;$("playerStatus").textContent="NON URLARE ANCORA. NON È USCITO."; }});
-socket.on("draw:revealed",d=>{drawn=d.drawn;lastNumber=d.number;if(role==="player"){$("playerTimer").classList.add("hidden");$("playerStatus").textContent="È USCITO IL "+d.number+"! Controlla le cartelle."; $("playerLast").textContent=d.number;renderSmorfia(d.number);renderCards(d.drawn);}if(role==="host"){$("stageNumber").textContent=d.number;$("stageCaption").textContent="IL NUMERO È USCITO. E MO' PAGATE.";}});
+socket.on("draw:revealed",d=>{stopDrawRoll();drawn=d.drawn;lastNumber=d.number;if(role==="player"){$("playerTimer").classList.add("hidden");$("playerStatus").textContent="È USCITO IL "+d.number+"! Controlla le cartelle."; $("playerLast").textContent=d.number;renderSmorfia(d.number);renderCards(d.drawn);}if(role==="host"){$("stageNumber").textContent=d.number;$("stageCaption").textContent="IL NUMERO È USCITO. E MO' PAGATE.";}});
 socket.on("player:cards",d=>{if(role==="player"){playerCards=d.cards;renderCards(d.marks||drawn);}});
 socket.on("game:wins",wins=>{const text=wins.map(w=>w.nickname+" ha fatto "+w.tier+"!").join(" · ");if(role==="player")$("playerWins").textContent="🏆 "+text;if(role==="host")$("hostMessage").textContent="🏆 "+text;});
 
