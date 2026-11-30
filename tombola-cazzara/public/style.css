@@ -330,3 +330,98 @@
     margin-bottom: 8px;
   }
 }
+
+
+/* FIX DEFINITIVO REGIA DESKTOP: densità calibrata per zoom browser 100% */
+@media (min-width: 1100px) {
+  #host .host-layout {
+    width: min(100%, 1900px);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "controls controls controls"
+      "board board board"
+      "jingles players wins";
+    gap: 9px;
+    align-items: stretch;
+  }
+
+  /* Barra comandi: una sola riga, niente grandi spazi vuoti */
+  #host .control-panel {
+    grid-area: controls;
+    display: grid;
+    grid-template-columns: max-content max-content 58px minmax(95px, 1fr) max-content 112px max-content minmax(175px, 205px) max-content minmax(90px, 1fr);
+    grid-template-areas: "code labelqr qr help durationlabel duration draw ambience finish message";
+    align-items: center;
+    gap: 6px 9px;
+    padding: 8px 11px;
+    min-width: 0;
+    position: static;
+  }
+  #host .control-panel .code-label { grid-area: code; margin: 0; font-size: 8px; white-space: nowrap; }
+  #host .control-panel .room-code { grid-area: labelqr; margin: 0; width: auto; font-size: 29px; line-height: 1; letter-spacing: 1px; }
+  #host .control-panel .qr-wrap { grid-area: qr; width: 58px; height: 58px; margin: 0; border-radius: 6px; }
+  #host .control-panel .qr-wrap img { width: 52px; height: 52px; }
+  #host .control-panel > p.muted { grid-area: help; margin: 0; font-size: 8px; line-height: 1.2; }
+  #host .control-panel .field-label { grid-area: durationlabel; margin: 0; font-size: 8px; line-height: 1.2; white-space: nowrap; }
+  #host .control-panel select { grid-area: duration; width: 112px; margin: 0; padding: 7px 8px; font-size: 11px; }
+  #host .control-panel .draw-btn { grid-area: draw; width: auto; min-height: 40px; margin: 0; padding: 8px 12px; font-size: 10px; white-space: nowrap; }
+  #host .control-panel .ambience-panel { grid-area: ambience; width: 100%; min-width: 0; margin: 0; padding: 6px 8px; }
+  #host .control-panel .ambience-head { margin: 0 0 3px; gap: 2px; }
+  #host .control-panel .ambience-head strong { font-size: 11px; }
+  #host .control-panel .ambience-head span { font-size: 7px; line-height: 1.1; }
+  #host .control-panel .ambience-controls { gap: 4px; }
+  #host .control-panel .ambience-upload,
+  #host .control-panel .ambience-toggle { padding: 5px 3px; font-size: 7px; }
+  #host .control-panel .ambience-volume { margin-top: 3px; gap: 4px; font-size: 7px; }
+  #host .control-panel .ambience-volume input { margin: 0; }
+  #host .control-panel #finishBtn,
+  #host .control-panel #newGameBtn { grid-area: finish; width: auto; margin: 0; padding: 9px 10px; font-size: 8px; white-space: nowrap; }
+  #host .control-panel #hostMessage { grid-area: message; min-width: 0; margin: 0; font-size: 8px; line-height: 1.2; }
+
+  /* Tabellone: tutte le 90 caselle visibili a zoom 100% */
+  #host .stage-panel { grid-area: board; min-width: 0; width: 100%; padding: 10px 14px; }
+  #host .stage-top { align-items: center; }
+  #host .stage-top .eyebrow { font-size: 10px; }
+  #host .number-stage { min-height: 125px; height: 125px; margin: 7px 0; padding: 7px; }
+  #host .number-stage > #stageNumber { font-size: clamp(76px, 7vw, 112px); line-height: .82; }
+  #host .number-stage #stageCaption { margin-top: 5px; font-size: 9px; }
+  #host .number-stage .smorfia-line { margin-top: 5px; gap: 2px; }
+  #host .number-stage .smorfia-meaning { font-size: 18px; }
+  #host .number-stage .smorfia-joke { font-size: 10px; line-height: 1.15; }
+  #host .number-stage .smorfia-label { font-size: 7px; }
+  #host .stage-panel .history { margin: 5px 0; gap: 10px; min-height: 26px; }
+  #host .stage-panel .history strong { font-size: 9px; white-space: nowrap; }
+  #host .stage-panel .history-list { gap: 4px; flex-wrap: nowrap; min-width: 0; }
+  #host .stage-panel .history-list span:not(.muted) { width: 25px; height: 25px; font-size: 10px; flex: 0 0 25px; }
+  #host .stage-panel .history-list > .muted { display: block; width: auto; height: auto; flex: 0 1 auto; background: transparent; border-radius: 0; color: var(--muted); font-size: 9px; line-height: 1.2; }
+  #host .stage-panel h3 { margin: 5px 0 6px; font-size: 9px; }
+  #host .stage-panel .board { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; margin: 0 0 4px; }
+  #host .stage-panel .ball { height: clamp(30px, calc((100vh - 675px) / 9), 44px); min-height: 30px; aspect-ratio: auto; border-radius: 6px; font-size: clamp(10px, .75vw, 13px); }
+
+  /* Tre pannelli di servizio: stessa riga sotto il tabellone */
+  #host .jingle-column { grid-area: jingles; min-width: 0; }
+  #host .jingle-column .jingle-panel { height: 100%; margin: 0; padding: 7px 9px; }
+  #host .jingle-column .jingle-heading { margin: 0 0 5px; }
+  #host .jingle-column .jingle-heading strong { font-size: 13px; }
+  #host .jingle-column .jingle-heading span { font-size: 7px; }
+  #host .jingle-column .jingle-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  #host .jingle-column .jingle-slot { padding: 3px; gap: 1px; }
+  #host .jingle-column .jingle-play { min-height: 25px; padding: 4px 2px; font-size: 7px; }
+  #host .jingle-column .jingle-slot span { font-size: 6px; }
+
+  #host .host-sidebar { display: contents; }
+  #host .host-sidebar .players { grid-area: players; min-width: 0; }
+  #host .host-sidebar .wins { grid-area: wins; min-width: 0; }
+  #host .host-sidebar .side-panel { height: 100%; min-width: 0; margin: 0; padding: 9px 11px; box-shadow: 2px 3px 0 var(--ink); }
+  #host .host-sidebar .side-panel h3 { margin: 0 0 5px; font-size: 13px; }
+  #host .host-sidebar .player-list { gap: 4px; }
+  #host .host-sidebar .player-chip { padding: 4px 7px; font-size: 9px; }
+  #host .host-sidebar .win-line { padding: 5px 7px; margin: 3px 0; font-size: 9px; }
+}
+@media (min-width: 1100px) and (max-height: 850px) {
+  #host .number-stage { min-height: 105px; height: 105px; }
+  #host .stage-panel .ball { height: clamp(28px, calc((100vh - 620px) / 9), 38px); }
+  #host .stage-panel { padding-top: 8px; padding-bottom: 8px; }
+}
