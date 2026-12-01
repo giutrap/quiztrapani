@@ -90,6 +90,20 @@ $("hostBtn").onclick=async()=>{
   else $("qrPlaceholder").textContent="Condividi il codice "+code;
   show("host");renderState(r.game);
 };
+$("demoBtn").onclick=async()=>{
+  const button=$("demoBtn");button.disabled=true;button.textContent="🎲 PREPARO LA PARTITA…";
+  try{
+    const r=await request("host:createDemo",{});
+    if(!r.ok){$("joinMessage").textContent=r.error||"Non riesco ad avviare la partita di prova.";show("join");return;}
+    role="host";code=r.code;hostKey=r.hostKey;localStorage.setItem("tc_host",JSON.stringify({code,hostKey}));
+    $("roomCode").textContent=code;
+    if(r.qr){$("qr").src=r.qr;$("qr").classList.remove("hidden");$("qrPlaceholder").classList.add("hidden");}
+    else {$("qr").classList.add("hidden");$("qrPlaceholder").classList.remove("hidden");$("qrPlaceholder").textContent="Apri il sito sullo smartphone e inserisci il codice "+code;}
+    $("hostMessage").textContent="PARTITA DI PROVA · Tu giochi contro Ugo, Letizia, Wanda, Olga, Spartacus, Elsa e Giovanni. Inquadra il QR con il tuo iPhone per entrare con la tua cartella.";
+    show("host");renderState(r.game);
+  }catch(e){$("joinMessage").textContent="Errore durante la creazione della partita.";show("join");}
+  finally{button.disabled=false;button.textContent="🎲 PARTITA DI PROVA";}
+};
 $("joinBtn").onclick=()=>show("join");
 $("enterBtn").onclick=async()=>{
   const c=$("joinCode").value.trim(),nickname=$("nickname").value.trim();
