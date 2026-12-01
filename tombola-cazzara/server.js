@@ -128,6 +128,21 @@ io.on("connection", socket => {
     let qr=null; if(joinUrl) qr=await QRCode.toDataURL(joinUrl,{width:260,margin:1});
     cb({ok:true,code,hostKey,joinUrl,qr,game:publicGame(g)});
   });
+  socket.on("host:createDemo", async (_data, cb) => {
+    let code=code6(); while(games.has(code)) code=code6();
+    const hostKey=crypto.randomBytes(18).toString("hex");
+    const names=["Ugo","Letizia","Wanda","Olga","Spartacus","Elsa","Giovanni"];
+    const players=new Map();
+    for(const nickname of names){
+      const id=crypto.randomUUID();
+      players.set(id,{id,nickname,cards:[makeCard()],marks:[],socketId:null,isBot:true});
+    }
+    const g={code,hostKey,hostSocket:socket.id,status:"ready",duration:5,drawn:[],currentNumber:null,suspense:0,pendingNumber:null,timer:null,timerEndsAt:null,players,wins:[],claimed:new Set(),demo:true};
+    games.set(code,g);socket.join(code);
+    const joinUrl=process.env.PUBLIC_URL ? process.env.PUBLIC_URL.replace(/\/$/,"")+"/?join="+code : "";
+    let qr=null;if(joinUrl)qr=await QRCode.toDataURL(joinUrl,{width:260,margin:1});
+    cb({ok:true,code,hostKey,joinUrl,qr,game:publicGame(g)});
+  });
   socket.on("host:resume", ({code,hostKey},cb) => {
     const g=games.get(String(code||""));
     if(!g || g.hostKey!==hostKey) return cb({ok:false,error:"Sessione organizzatore non valida"});
