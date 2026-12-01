@@ -90,6 +90,18 @@
       <div class="mobile-last"><span>ULTIMO NUMERO</span><strong id="playerLast">—</strong></div><div id="playerSmorfia" class="player-smorfia hidden"></div>
       <div id="playerWins" class="player-wins"></div>
     </section>
+    <div id="winCardModal" class="win-card-modal hidden" role="dialog" aria-modal="true" aria-labelledby="winCardTitle">
+      <div class="win-card-backdrop" data-close-win-card></div>
+      <section class="win-card-dialog">
+        <button type="button" class="win-card-close" data-close-win-card aria-label="Chiudi">×</button>
+        <p class="eyebrow">VERIFICA DEL PREMIO</p>
+        <h2 id="winCardTitle">Cartella del vincitore</h2>
+        <div id="winCardMeta" class="win-card-meta"></div>
+        <div id="winCardGrid" class="win-card-grid"></div>
+        <div id="winCardVerification" class="win-card-verification"></div>
+        <p class="win-card-legend"><span class="legend-drawn"></span> Numero estratto <span class="legend-prize"></span> Numero decisivo per il premio</p>
+      </section>
+    </div>
   </main>
   <footer>FATTA CON POCA SERIETÀ E TANTA TECNOLOGIA · TOMBOLA CAZZARA</footer>
   <script src="/socket.io/socket.io.js"></script><script src="/smorfia.js"></script><script src="/app.js?v=20261201-4"></script>
