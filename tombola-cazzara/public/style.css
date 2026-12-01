@@ -1173,3 +1173,49 @@
   .choice { gap:10px; }
   .choice .btn { width:100%; }
 }
+
+
+/* Classifica dei traguardi: il gradino più alto raggiunto da ogni giocatore. */
+#host .side-panel .leaderboard { display:flex; flex-direction:column; gap:6px; margin:0 0 12px; }
+#host .side-panel .leader-line {
+  display:grid;
+  grid-template-columns:24px minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+  padding:8px 10px;
+  border-radius:10px;
+  background:#f4f0e8;
+  color:#171329;
+  border-left:5px solid #c9c4bb;
+  font-size:13px;
+}
+#host .side-panel .leader-line strong { font-size:15px; overflow:hidden; text-overflow:ellipsis; }
+#host .side-panel .leader-position { font-weight:900; opacity:.72; text-align:center; }
+#host .side-panel .leader-tier { font-size:11px; font-weight:900; text-transform:uppercase; }
+#host .side-panel .leader-line.ambo { background:#fff1b8; border-left-color:#e0ad00; }
+#host .side-panel .leader-line.terno { background:#d9f1df; border-left-color:#278344; }
+#host .side-panel .leader-line.quaterna { background:#d9efff; border-left-color:#2695d2; }
+#host .side-panel .leader-line.cinquina { background:#ffe0e0; border-left-color:#df3545; }
+#host .side-panel .leader-line.tombola { background:#ead0dc; border-left-color:#8d1745; }
+#host .side-panel .wins-history-title {
+  margin:8px 0 6px;
+  color:#898493;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.3px;
+}
+#host .side-panel .win-line.ambo { border-left-color:#e0ad00; }
+#host .side-panel .win-line.terno { border-left-color:#278344; }
+#host .side-panel .win-line.quaterna { border-left-color:#2695d2; }
+#host .side-panel .win-line.cinquina { border-left-color:#df3545; }
+#host .side-panel .win-line.tombola { border-left-color:#8d1745; }
+#host .side-panel .player-chip {
+  padding:9px 12px;
+  font-size:15px;
+  font-weight:700;
+}
+@media (max-width:1180px) {
+  #host .side-panel .player-chip { font-size:15px; padding:9px 12px; }
+  #host .side-panel .leader-line strong { font-size:15px; }
+}
