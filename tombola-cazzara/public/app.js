@@ -137,7 +137,20 @@ $("drawBtn").onclick=async()=>{
 $("duration").onchange=async()=>{const r=await request("host:duration",{code,hostKey,duration:$("duration").value});if(!r.ok)$("hostMessage").textContent=r.error;};
 $("finishBtn").onclick=async()=>{if(confirm("Vuoi davvero chiudere la partita?")){const r=await request("host:finish",{code,hostKey});if(r.ok){$("hostMessage").textContent="Partita chiusa. Il banco ringrazia."; $("newGameBtn").classList.remove("hidden"); $("finishBtn").disabled=true;}}};
 $("newGameBtn").onclick=()=>{localStorage.removeItem("tc_host");role=null;code=null;hostKey=null;playerId=null;playerCards=[];drawn=[];lastNumber=null;$("newGameBtn").classList.add("hidden");$("finishBtn").disabled=false;$("hostMessage").textContent="";show("home");};
-socket.on("game:state",g=>{if(role==="host"&&g.code===code)renderState(g);});
+socket.on("game:state",g=>{
+ if(!g||g.code!==code)return;
+ if(role==="host")renderState(g);
+ if(role==="player"){
+  const nextDrawn=Array.isArray(g.drawn)?g.drawn:[];
+  drawn=nextDrawn;
+  if(g.currentNumber!==null&&g.currentNumber!==undefined){
+   $("playerLast").textContent=g.currentNumber;
+   $("playerStatus").textContent="È USCITO IL "+g.currentNumber+"! Controlla le cartelle.";
+   renderSmorfia(g.currentNumber);
+  }
+  renderCards(drawn,markedNumbers);
+ }
+});
 socket.on("draw:tick",d=>{if(role==="host"){$("timer").classList.remove("hidden");$("timer").textContent=d.seconds;}if(role==="player"){$("playerTimer").classList.remove("hidden");$("playerTimer").textContent=d.seconds;$("playerStatus").textContent="SUSPENSE! Il numero sta arrivando…";}});
 socket.on("draw:suspense",d=>{if(role==="player"){$("playerTimer").classList.remove("hidden");$("playerTimer").textContent=d.seconds;$("playerStatus").textContent="NON URLARE ANCORA. NON È USCITO."; }});
 socket.on("draw:revealed",d=>{stopDrawRoll();drawn=d.drawn;lastNumber=d.number;if(role==="player"){$("playerTimer").classList.add("hidden");$("playerStatus").textContent="È USCITO IL "+d.number+"! Controlla le cartelle."; $("playerLast").textContent=d.number;renderSmorfia(d.number);drawn=d.drawn||[];renderCards(drawn,markedNumbers);}if(role==="host"){$("stageNumber").textContent=d.number;$("stageCaption").textContent="IL NUMERO È USCITO. E MO' PAGATE.";}});
