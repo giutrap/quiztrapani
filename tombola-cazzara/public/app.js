@@ -1,6 +1,6 @@
 const socket=io();
 const $=id=>document.getElementById(id);
-let role=null,code=null,hostKey=null,playerId=null,playerCards=[],drawn=[],lastNumber=null;
+let role=null,code=null,hostKey=null,playerId=null,playerCards=[],drawn=[],markedNumbers=[],lastNumber=null;
 const sections=["home","host","join","player"];
 
 function renderSmorfia(n){
@@ -72,8 +72,13 @@ function renderState(g){
   if(g.status==="suspense"){$("timer").classList.remove("hidden");$("timer").textContent=g.suspense;}
   else $("timer").classList.add("hidden");
 }
-function renderCards(marks){
-  $("cards").innerHTML=playerCards.map((card,i)=>`<article class="ticket"><h3 class="ticket-title">CARTELLA ${i+1}</h3><div class="ticket-grid">${card.flat().map(n=>`<div class="cell ${n===null?"blank":marks.includes(n)?"hit":""}">${n===null?"":n}</div>`).join("")}</div></article>`).join("");
+function renderCards(available,marks){
+  const drawnSet=new Set(available||[]),markedSet=new Set(marks||[]);
+  $("cards").innerHTML=playerCards.map((card,i)=>`<article class="ticket"><h3 class="ticket-title">CARTELLA ${i+1}</h3><div class="ticket-grid">${card.flat().map(n=>{
+    if(n===null)return '<div class="cell blank" aria-hidden="true"></div>';
+    const drawn=drawnSet.has(n),marked=markedSet.has(n);
+    return `<button type="button" class="cell number-cell ${marked?"marked":drawn?"drawn":""}" data-number="${n}" ${drawn?"":"disabled"} aria-label="Numero ${n}${marked?", segnato":drawn?", estratto e da segnare":", non ancora estratto"}" aria-pressed="${marked}">${n}</button>`;
+  }).join("")}</div></article>`).join("");
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("hostBtn").onclick=async()=>{
@@ -93,7 +98,7 @@ $("enterBtn").onclick=async()=>{
   if(!r.ok){$("joinMessage").textContent=r.error;return;}
   role="player";code=c;playerId=r.playerId;playerCards=r.cards;localStorage.setItem("tc_player_"+c,playerId);
   $("playerName").textContent=escapeHtml(nickname||"Giocatore");$("playerCode").textContent=c;
-  renderCards(r.game.drawn);$("playerLast").textContent=r.game.currentNumber??"—";renderSmorfia(r.game.currentNumber);show("player");
+  drawn=r.game.drawn||[];markedNumbers=r.marks||[];renderCards(drawn,markedNumbers);$("playerLast").textContent=r.game.currentNumber??"—";renderSmorfia(r.game.currentNumber);show("player");
 };
 $("drawBtn").onclick=async()=>{
   startDrawRoll();
@@ -107,8 +112,22 @@ $("newGameBtn").onclick=()=>{localStorage.removeItem("tc_host");role=null;code=n
 socket.on("game:state",g=>{if(role==="host"&&g.code===code)renderState(g);});
 socket.on("draw:tick",d=>{if(role==="host"){$("timer").classList.remove("hidden");$("timer").textContent=d.seconds;}if(role==="player"){$("playerTimer").classList.remove("hidden");$("playerTimer").textContent=d.seconds;$("playerStatus").textContent="SUSPENSE! Il numero sta arrivando…";}});
 socket.on("draw:suspense",d=>{if(role==="player"){$("playerTimer").classList.remove("hidden");$("playerTimer").textContent=d.seconds;$("playerStatus").textContent="NON URLARE ANCORA. NON È USCITO."; }});
-socket.on("draw:revealed",d=>{stopDrawRoll();drawn=d.drawn;lastNumber=d.number;if(role==="player"){$("playerTimer").classList.add("hidden");$("playerStatus").textContent="È USCITO IL "+d.number+"! Controlla le cartelle."; $("playerLast").textContent=d.number;renderSmorfia(d.number);renderCards(d.drawn);}if(role==="host"){$("stageNumber").textContent=d.number;$("stageCaption").textContent="IL NUMERO È USCITO. E MO' PAGATE.";}});
-socket.on("player:cards",d=>{if(role==="player"){playerCards=d.cards;renderCards(d.marks||drawn);}});
+socket.on("draw:revealed",d=>{stopDrawRoll();drawn=d.drawn;lastNumber=d.number;if(role==="player"){$("playerTimer").classList.add("hidden");$("playerStatus").textContent="È USCITO IL "+d.number+"! Controlla le cartelle."; $("playerLast").textContent=d.number;renderSmorfia(d.number);drawn=d.drawn||[];renderCards(drawn,markedNumbers);}if(role==="host"){$("stageNumber").textContent=d.number;$("stageCaption").textContent="IL NUMERO È USCITO. E MO' PAGATE.";}});
+socket.on("player:cards",d=>{if(role==="player"){playerCards=d.cards;drawn=d.drawn||drawn;markedNumbers=d.marks||[];renderCards(drawn,markedNumbers);}});
+$("cards").addEventListener("click",async event=>{
+ const button=event.target.closest("button.number-cell");
+ if(!button||button.disabled||role!=="player")return;
+ button.disabled=true;
+ const number=Number(button.dataset.number);
+ const result=await request("player:mark",{code,playerId,number});
+ if(!result.ok){
+  $("playerStatus").textContent=result.error||"Non è stato possibile segnare il numero.";
+  button.disabled=false;
+  return;
+ }
+ markedNumbers=result.marks||[];
+ renderCards(drawn,markedNumbers);
+});
 socket.on("game:wins",wins=>{const text=wins.map(w=>w.nickname+" ha fatto "+w.tier+"!").join(" · ");if(role==="player")$("playerWins").textContent="🏆 "+text;if(role==="host")$("hostMessage").textContent="🏆 "+text;});
 
 const jingleSources=["/sounds/01-alleluja.mp3","/sounds/02-applausi.m4a","/sounds/03-deleterio.mp3","/sounds/04-numero-ingrato.mp3","/sounds/05-radetzky-march.mp3","/sounds/06-sigla-cazzara-lunga.mp3","/sounds/07-sigla-cazzara-breve.mp3","/sounds/08-vaffa.mp3","/sounds/09-warning.mp3"];
