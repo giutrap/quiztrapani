@@ -54,7 +54,7 @@ function publicGame(g) {
   return {
     code:g.code, status:g.status, duration:g.duration, drawn:g.drawn,
     currentNumber:g.currentNumber, suspense:g.suspense, players:[...g.players.values()].map(p=>({id:p.id,nickname:p.nickname,cards:p.cards.length})),
-    wins:g.wins.slice(-12)
+    wins:g.wins
   };
 }
 function emitState(g) {
