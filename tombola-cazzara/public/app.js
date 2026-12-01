@@ -101,7 +101,7 @@ function renderState(g){
   const leaders=[...progress.values()].sort((x,y)=>y.rank-x.rank||y.steps-x.steps||x.nickname.localeCompare(y.nickname));
   const recent=(g.wins||[]).slice(-5).reverse();
   $("wins").innerHTML=leaders.length
-    ? '<div class="leaderboard">'+leaders.map((p,i)=>'<div class="leader-line '+tierClass[p.best]+'"><span class="leader-position">'+(i+1)+'</span><strong>'+escapeHtml(p.nickname)+'</strong><span class="leader-tier">'+escapeHtml(p.best)+'</span></div>').join("")+'</div><div class="wins-history-title">ULTIMI TRAGUARDI</div>'+recent.map(w=>'<div class="win-line '+tierClass[w.tier]+'">🏆 '+escapeHtml(w.nickname)+' · '+escapeHtml(w.tier)+' · cartella '+w.card+'</div>').join("")
+    ? '<div class="leaderboard">'+leaders.map((p,i)=>'<div class="leader-line '+tierClass[p.best]+'"><span class="leader-position">'+(i+1)+'</span><strong>'+escapeHtml(p.nickname)+'</strong><span class="leader-tier">'+escapeHtml(p.best)+'</span></div>').join("")+'</div><div class="wins-history-title">ULTIMI TRAGUARDI</div>'+recent.map(w=>'<button type="button" class="win-line win-line-button '+tierClass[w.tier]+'" data-win-id="'+escapeHtml(w.id||"")+'">🏆 '+escapeHtml(w.nickname)+' · '+escapeHtml(w.tier)+' · cartella '+w.card+' <span class="win-inspect">⌕ VERIFICA</span></button>').join("")
     : '<span class="muted">Ancora nessuna vincita. Per ora.</span>';
   $("duration").value=String(g.duration);
   renderBoard(drawn);
@@ -110,6 +110,33 @@ function renderState(g){
   if(g.status==="suspense"){$("timer").classList.remove("hidden");$("timer").textContent=g.suspense;}
   else $("timer").classList.add("hidden");
 }
+
+async function inspectWin(winId){
+ if(!winId){$("hostMessage").textContent="Questa vincita è precedente all'attivazione della verifica. Le nuove saranno consultabili.";return;}
+ const result=await request("host:verifyWin",{code,hostKey,winId});
+ if(!result.ok){$("hostMessage").textContent=result.error||"Impossibile verificare la cartella.";return;}
+ const {win,card,drawn,winningNumbers,valid}=result;
+ const drawnSet=new Set(drawn||[]),winningSet=new Set(winningNumbers||[]);
+ $("winCardTitle").textContent=win.nickname+" · "+win.tier;
+ $("winCardMeta").textContent="Cartella "+win.card+(win.row?" · Riga "+win.row:"")+" · "+(valid?"PREMIO VERIFICATO":"VERIFICA NON SUPERATA");
+ $("winCardGrid").innerHTML=card.map(row=>row.map(n=>{
+   if(n===null)return '<span class="win-card-cell blank"></span>';
+   const isWinning=winningSet.has(n),isDrawn=drawnSet.has(n);
+   return '<span class="win-card-cell '+(isWinning?"decisive":isDrawn?"drawn":"")+'">'+n+'</span>';
+ }).join("")).join("");
+ $("winCardVerification").className="win-card-verification "+(valid?"verified":"not-verified");
+ $("winCardVerification").textContent=valid
+   ? "✓ Premio confermato: i numeri evidenziati soddisfano il requisito di "+win.tier+"."
+   : "⚠ Attenzione: la combinazione non corrisponde al premio registrato.";
+ $("winCardModal").classList.remove("hidden");
+}
+$("wins").addEventListener("click",event=>{
+ const button=event.target.closest("[data-win-id]");
+ if(button)inspectWin(button.dataset.winId);
+});
+document.querySelectorAll("[data-close-win-card]").forEach(el=>el.addEventListener("click",()=>$("winCardModal").classList.add("hidden")));
+document.addEventListener("keydown",event=>{if(event.key==="Escape")$("winCardModal").classList.add("hidden");});
+
 function renderCards(available,marks){
   const drawnSet=new Set(available||[]),markedSet=new Set(marks||[]);
   $("cards").innerHTML=playerCards.map((card,i)=>`<article class="ticket"><h3 class="ticket-title">CARTELLA ${i+1}</h3><div class="ticket-grid">${card.flat().map(n=>{
