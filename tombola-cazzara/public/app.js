@@ -198,7 +198,7 @@ function playWinMelody(tier){
   osc.type=wave;osc.frequency.setValueAtTime(note.f,at);
   if(tier==="TOMBOLA"&&index===notes.length-1)osc.frequency.exponentialRampToValueAtTime(note.f*1.5,at+note.d);
   gain.gain.setValueAtTime(.0001,at);
-  gain.gain.exponentialRampToValueAtTime(tier==="TOMBOLA"?.16:.11,at+.018);
+  gain.gain.exponentialRampToValueAtTime(tier==="TOMBOLA" ? 0.16 : 0.11,at+.018);
   gain.gain.exponentialRampToValueAtTime(.0001,at+note.d);
   osc.connect(gain);gain.connect(ctx.destination);
   osc.start(at);osc.stop(at+note.d+.025);
