@@ -50,6 +50,28 @@ function makeCard() {
   }
   return card;
 }
+function cardKey(card) {
+  return card.flat().map(n=>n===null?"":n).join(",");
+}
+function makeUniqueCard(usedCards) {
+  // La combinazione è casuale; si rigenera soltanto se è già stata assegnata nella stessa partita.
+  for (let attempt=0; attempt<10000; attempt++) {
+    const card=makeCard();
+    const key=cardKey(card);
+    if (!usedCards.has(key)) {
+      usedCards.add(key);
+      return card;
+    }
+  }
+  throw new Error("Impossibile generare una cartella univoca per questa partita");
+}
+function usedCardsInGame(players) {
+  const used=new Set();
+  for (const player of players.values()) {
+    for (const card of player.cards) used.add(cardKey(card));
+  }
+  return used;
+}
 function publicGame(g) {
   return {
     code:g.code, status:g.status, duration:g.duration, drawn:g.drawn,
@@ -133,9 +155,10 @@ io.on("connection", socket => {
     const hostKey=crypto.randomBytes(18).toString("hex");
     const names=["Ugo","Letizia","Wanda","Olga","Spartacus","Elsa","Giovanni"];
     const players=new Map();
+    const usedCards=new Set();
     for(const nickname of names){
       const id=crypto.randomUUID();
-      players.set(id,{id,nickname,cards:[makeCard()],marks:[],socketId:null,isBot:true});
+      players.set(id,{id,nickname,cards:[makeUniqueCard(usedCards)],marks:[],socketId:null,isBot:true});
     }
     const g={code,hostKey,hostSocket:socket.id,status:"ready",duration:5,drawn:[],currentNumber:null,suspense:0,pendingNumber:null,timer:null,timerEndsAt:null,players,wins:[],claimed:new Set(),demo:true};
     games.set(code,g);socket.join(code);
@@ -156,7 +179,9 @@ io.on("connection", socket => {
     let p=g.players.get(id);
     if(!p) {
       const n=Math.max(1,Math.min(2,Number(count)||1));
-      p={id,nickname:String(nickname||"Giocatore").trim().slice(0,22)||"Giocatore",cards:Array.from({length:n},makeCard),marks:[],socketId:socket.id};
+      const usedCards=usedCardsInGame(g.players);
+      const cards=Array.from({length:n},()=>makeUniqueCard(usedCards));
+      p={id,nickname:String(nickname||"Giocatore").trim().slice(0,22)||"Giocatore",cards,marks:[],socketId:socket.id};
       g.players.set(id,p);
     } else p.socketId=socket.id;
     socket.join(g.code);
