@@ -841,3 +841,219 @@
     font-size:clamp(10px,.8vw,15px);
   }
 }
+
+
+/* TOMBOLA CAZZARA · tabellone ad anello con estrazione incastonata al centro */
+@media (min-width: 1180px) {
+  #host .host-layout {
+    grid-template-columns: 116px 190px minmax(650px,1fr) 182px;
+    gap:8px;
+  }
+  #host .stage-panel {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    min-height:0;
+    height:100%;
+    padding:10px 12px;
+    background:#fff9ed;
+    color:#171329;
+    border:2px solid #d8cbb8;
+    box-shadow:4px 5px 0 #d8cbb8;
+  }
+  #host .stage-panel .stage-top {
+    flex:0 0 auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:0 0 7px;
+    padding:0 2px;
+  }
+  #host .stage-panel .stage-top .eyebrow {
+    color:#171329;
+    font:18px Anton,sans-serif;
+    letter-spacing:1px;
+    margin:0;
+  }
+  #host .stage-panel #drawCount { color:#777181; font-weight:800; }
+  #host .stage-panel .board {
+    position:relative;
+    flex:1 1 auto;
+    min-height:0;
+    width:100%;
+    margin:0;
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    grid-template-rows:repeat(10,minmax(0,1fr));
+    grid-auto-flow:row;
+    gap:5px;
+  }
+  #host .stage-panel .board .ball {
+    width:100%;
+    height:100%;
+    min-width:0;
+    min-height:0;
+    aspect-ratio:auto;
+    display:grid;
+    place-items:center;
+    border-radius:8px;
+    background:#211b35;
+    color:#fff9ed;
+    font-size:clamp(12px,.9vw,18px);
+    font-weight:800;
+    box-shadow:0 2px 0 rgba(23,19,41,.16);
+    transition:background .18s, transform .18s;
+  }
+  #host .stage-panel .board .ball.out {
+    background:#f4c542;
+    color:#171329;
+    transform:scale(.97);
+    outline:2px solid #dcae24;
+  }
+  #host .stage-panel .draw-display {
+    grid-column:5 / 10;
+    grid-row:3 / 9;
+    z-index:2;
+    min-width:0;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:stretch;
+    gap:6px;
+    padding:8px;
+    border:2px solid #d8c1a2;
+    border-radius:22px;
+    background:#fff9ed;
+    box-shadow:0 4px 14px rgba(23,19,41,.08);
+  }
+  #host .stage-panel .number-stage {
+    flex:1 1 auto;
+    min-height:0;
+    height:auto;
+    margin:0;
+    padding:8px 8px 3px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    border:0;
+    border-radius:14px;
+    background:transparent;
+    color:#171329;
+  }
+  #host .stage-panel .number-stage > #stageNumber {
+    color:#f0b91f;
+    font:clamp(76px,10vh,132px)/.86 Anton,sans-serif;
+    text-shadow:0 2px 0 rgba(23,19,41,.05);
+  }
+  #host .stage-panel .number-stage #stageCaption {
+    margin-top:5px;
+    color:#171329;
+    font-size:clamp(8px,.65vw,11px);
+    letter-spacing:2px;
+    text-align:center;
+  }
+  #host .stage-panel .smorfia-line {
+    max-width:100%;
+    margin-top:9px;
+    gap:5px;
+  }
+  #host .stage-panel .smorfia-meaning {
+    color:#171329;
+    font:clamp(17px,1.35vw,25px)/1.05 Anton,sans-serif;
+    text-align:center;
+  }
+  #host .stage-panel .smorfia-joke {
+    color:#393347;
+    font-size:clamp(10px,.78vw,14px);
+    line-height:1.25;
+    text-align:center;
+  }
+  #host .stage-panel .smorfia-label {
+    color:#81798a;
+    font-size:clamp(6px,.48vw,8px);
+    letter-spacing:1.1px;
+    text-align:center;
+  }
+  #host .stage-panel .timer {
+    flex:0 0 auto;
+    margin:0;
+    color:#e52e3f;
+    font:clamp(20px,2vh,30px) Anton,sans-serif;
+    text-align:center;
+  }
+  #host .stage-panel .draw-display .history {
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    margin:0;
+    padding:6px 3px 2px;
+    border-top:1px solid #e6dac8;
+  }
+  #host .stage-panel .draw-display .history strong {
+    color:#171329;
+    font-size:8px;
+    letter-spacing:1.2px;
+  }
+  #host .stage-panel .draw-display .history-list {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:4px;
+  }
+  #host .stage-panel .draw-display .history-list span:not(.muted) {
+    display:grid;
+    place-items:center;
+    width:23px;
+    height:23px;
+    border-radius:50%;
+    background:#e52e3f;
+    color:white;
+    font-size:9px;
+    font-weight:800;
+  }
+  #host .stage-panel .draw-display .history-list .muted {
+    color:#81798a;
+    font-size:8px;
+    text-align:center;
+  }
+}
+/* Su telefono il pannello torna lineare: estrazione prima, griglia dopo. */
+@media (max-width:1179px) {
+  #host .stage-panel {
+    background:#fff9ed;
+    color:#171329;
+  }
+  #host .stage-panel .stage-top .eyebrow { color:#171329; }
+  #host .stage-panel .stage-top #drawCount { color:#777181; }
+  #host .stage-panel .board {
+    grid-template-columns:repeat(10,minmax(0,1fr));
+    grid-auto-rows:auto;
+  }
+  #host .stage-panel .draw-display {
+    grid-column:1 / -1;
+    grid-row:1;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:8px;
+    border:1px solid #d8c1a2;
+    border-radius:14px;
+    background:#fff9ed;
+  }
+  #host .stage-panel .number-stage {
+    min-height:190px;
+    background:#fff9ed;
+    border-color:#d8c1a2;
+  }
+  #host .stage-panel .number-stage > #stageNumber { color:#f0b91f; }
+  #host .stage-panel .number-stage #stageCaption { color:#171329; }
+  #host .stage-panel .smorfia-meaning { color:#171329; }
+  #host .stage-panel .smorfia-joke { color:#393347; }
+  #host .stage-panel .smorfia-label { color:#81798a; }
+  #host .stage-panel .board .ball { background:#211b35; color:#fff9ed; }
+  #host .stage-panel .board .ball.out { background:#f4c542; color:#171329; }
+  #host .stage-panel .draw-display .history { color:#171329; }
+}
