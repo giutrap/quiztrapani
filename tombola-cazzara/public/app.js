@@ -99,9 +99,8 @@ function renderState(g){
     progress.set(w.nickname,prev);
   });
   const leaders=[...progress.values()].sort((x,y)=>y.rank-x.rank||y.steps-x.steps||x.nickname.localeCompare(y.nickname));
-  const recent=(g.wins||[]).slice(-5).reverse();
   $("wins").innerHTML=leaders.length
-    ? '<div class="leaderboard">'+leaders.map((p,i)=>'<button type="button" class="leader-line leader-line-button '+tierClass[p.best]+'" data-win-id="'+escapeHtml(p.bestWinId||"")+'"><span class="leader-position">'+(i+1)+'</span><strong>'+escapeHtml(p.nickname)+'</strong><span class="leader-tier">'+escapeHtml(p.best)+'</span></button>').join("")+'</div><div class="wins-history-title">ULTIMI TRAGUARDI</div>'+recent.map(w=>'<button type="button" class="win-line win-line-button '+tierClass[w.tier]+'" data-win-id="'+escapeHtml(w.id||"")+'">🏆 '+escapeHtml(w.nickname)+' · '+escapeHtml(w.tier)+' · cartella '+w.card+' <span class="win-inspect">⌕ VERIFICA</span></button>').join("")
+    ? '<div class="leaderboard">'+leaders.map((p,i)=>'<button type="button" class="leader-line leader-line-button '+tierClass[p.best]+'" data-win-id="'+escapeHtml(p.bestWinId||"")+'"><span class="leader-position">'+(i+1)+'</span><strong>'+escapeHtml(p.nickname)+'</strong><span class="leader-tier">'+escapeHtml(p.best)+'</span></button>').join("")+'</div>'
     : '<span class="muted">Ancora nessuna vincita. Per ora.</span>';
   $("duration").value=String(g.duration);
   renderBoard(drawn);
