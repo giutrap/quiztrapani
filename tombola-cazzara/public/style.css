@@ -1284,3 +1284,14 @@
 .win-card-legend .legend-drawn { background:#285c35; }
 .win-card-legend .legend-prize { background:#f4c542; outline:1px solid #171329; }
 @media(max-width:480px) { .win-card-dialog { padding:16px 12px; } .win-card-grid { gap:3px; padding:6px; } }
+
+/* La classifica stessa apre la cartella: niente link di verifica separato */
+
+#host .leader-line-button {
+ width:100%; cursor:pointer; font:inherit; text-align:left;
+ border-top:0; border-right:0; border-bottom:0; border-left:5px solid currentColor;
+ transition:filter .15s ease, transform .15s ease;
+}
+#host .leader-line-button:hover { filter:brightness(.96); transform:translateX(2px); }
+#host .leader-line-button:focus-visible { outline:3px solid #171329; outline-offset:2px; }
+#host .leader-line-button .leader-tier { margin-left:auto; }
