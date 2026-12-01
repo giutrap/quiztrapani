@@ -1242,3 +1242,45 @@
 #player .ticket-grid .number-cell.marked{outline:2px solid #fff;outline-offset:-4px;position:relative;}
 #player .ticket-grid .number-cell.marked::after{content:"✓";position:absolute;top:1px;right:4px;font-size:10px;line-height:1;color:#fff;}
 #player .ticket-grid .number-cell.drawn:active,#player .ticket-grid .number-cell.marked:active{transform:scale(.94);filter:brightness(.92);}
+
+
+/* Verifica interattiva delle cartelle vincitrici nella console */
+#host .win-line-button {
+ display:flex;
+ width:100%;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ text-align:left;
+ font:inherit;
+ cursor:pointer;
+ border:0;
+ border-left:5px solid #c9c4bb;
+}
+#host .win-line-button:hover { filter:brightness(.96); transform:translateX(2px); }
+#host .win-line-button:focus-visible { outline:3px solid #171329; outline-offset:2px; }
+#host .win-inspect { flex:0 0 auto; font-size:9px; font-weight:900; opacity:.72; }
+.win-card-modal { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:16px; }
+.win-card-modal.hidden { display:none; }
+.win-card-backdrop { position:absolute; inset:0; background:rgba(17,13,31,.72); }
+.win-card-dialog {
+ position:relative; z-index:1; width:min(560px,100%); max-height:min(90vh,760px); overflow:auto;
+ background:#fff9ed; color:#171329; border:2px solid #171329; border-radius:18px;
+ padding:22px; box-shadow:0 10px 0 #171329;
+}
+.win-card-close { position:absolute; top:10px; right:14px; border:0; background:#171329; color:white; border-radius:50%; width:34px; height:34px; font-size:24px; cursor:pointer; }
+.win-card-dialog h2 { font:32px Anton,sans-serif; margin:4px 38px 8px 0; }
+.win-card-meta { font-weight:800; font-size:13px; margin-bottom:16px; }
+.win-card-grid { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:5px; padding:10px; background:white; border:2px solid #171329; border-radius:12px; }
+.win-card-cell { display:grid; place-items:center; aspect-ratio:1; min-width:0; border-radius:6px; background:#f0eee8; color:#b5b2ae; font-weight:700; font-size:clamp(12px,3vw,18px); }
+.win-card-cell.blank { background:transparent; }
+.win-card-cell.drawn { background:#285c35; color:white; }
+.win-card-cell.decisive { background:#f4c542; color:#171329; outline:3px solid #171329; outline-offset:-3px; }
+.win-card-verification { margin-top:14px; border-radius:10px; padding:12px; font-weight:800; font-size:14px; }
+.win-card-verification.verified { background:#d9f1df; color:#205c32; }
+.win-card-verification.not-verified { background:#ffe0e0; color:#9a1f2c; }
+.win-card-legend { display:flex; align-items:center; flex-wrap:wrap; gap:7px; color:#77717f; font-size:11px; margin:12px 0 0; }
+.win-card-legend span { width:12px; height:12px; border-radius:3px; display:inline-block; }
+.win-card-legend .legend-drawn { background:#285c35; }
+.win-card-legend .legend-prize { background:#f4c542; outline:1px solid #171329; }
+@media(max-width:480px) { .win-card-dialog { padding:16px 12px; } .win-card-grid { gap:3px; padding:6px; } }
