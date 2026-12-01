@@ -1160,3 +1160,16 @@
   #player .ticket-grid .number-cell { border-radius:5px; }
   #player .mobile-last { padding:12px 14px; }
 }
+
+
+/* Pulsante dedicato alla partita dimostrativa */
+.demo-btn {
+  background:#285c35;
+  color:#fff;
+  box-shadow:0 4px 0 #171329;
+}
+.demo-btn:hover { filter:brightness(1.08); }
+@media(max-width:800px) {
+  .choice { gap:10px; }
+  .choice .btn { width:100%; }
+}
