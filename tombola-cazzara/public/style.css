@@ -1091,12 +1091,12 @@
   box-shadow:0 2px 0 rgba(23,19,41,.16);
 }
 #player .ticket-grid .number-cell.marked {
-  background:#f4c542;
-  border-color:#d6a91e;
-  color:#171329;
+  background:#285c35;
+  border-color:#285c35;
+  color:#fff;
   opacity:1;
   cursor:pointer;
-  box-shadow:0 2px 0 rgba(23,19,41,.18);
+  box-shadow:0 2px 0 rgba(23,19,41,.16);
 }
 #player .ticket-grid .number-cell.drawn:active,
 #player .ticket-grid .number-cell.marked:active { transform:scale(.94); }
