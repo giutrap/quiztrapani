@@ -42,7 +42,31 @@ function stopDrawRoll(){
  drawNoiseSource=null;drawNoiseGain=null;drawAudioNodes=[];
 }
 
-function request(event,data){return new Promise(resolve=>socket.emit(event,data,resolve));}
+function request(event,data){
+ return new Promise(resolve=>{
+  if(!socket.connected){resolve({ok:false,error:"Connessione assente. Attendi il ripristino della rete."});return;}
+  socket.timeout(9000).emit(event,data,(err,result)=>{
+   if(err)resolve({ok:false,error:"Il server non risponde. Riprova tra qualche secondo."});
+   else resolve(result||{ok:false,error:"Risposta del server non valida."});
+  });
+ });
+}
+async function restorePlayerSession(){
+ if(role!=="player"||!code||!playerId||!socket.connected)return;
+ const nickname=localStorage.getItem("tc_nickname_"+code)||"Giocatore";
+ const count=localStorage.getItem("tc_cardcount_"+code)||String(playerCards.length||1);
+ const result=await request("player:join",{code,nickname,count,playerId});
+ if(!result.ok){$("playerStatus").textContent=result.error||"Riconnessione non riuscita.";return;}
+ playerCards=result.cards||playerCards;
+ drawn=result.game?.drawn||[];
+ markedNumbers=result.marks||[];
+ $("playerLast").textContent=result.game?.currentNumber??"—";
+ if(result.game?.currentNumber!=null)renderSmorfia(result.game.currentNumber);
+ renderCards(drawn,markedNumbers);
+ $("playerStatus").textContent="Connessione ripristinata. Cartelle sincronizzate.";
+}
+socket.on("connect",()=>{if(role==="player")restorePlayerSession();});
+socket.on("disconnect",()=>{if(role==="player")$("playerStatus").textContent="Connessione interrotta. Riconnessione in corso…";});
 function renderBoard(numbers){
  const set=new Set(numbers||[]),board=$("board"),display=$("drawDisplay");
  board.innerHTML="";
@@ -124,7 +148,7 @@ $("enterBtn").onclick=async()=>{
   $("joinMessage").textContent="Un attimo, stiamo preparando le cartelle…";
   const r=await request("player:join",{code:c,nickname,count:$("cardCount").value,playerId:localStorage.getItem("tc_player_"+c)});
   if(!r.ok){$("joinMessage").textContent=r.error;return;}
-  role="player";code=c;playerId=r.playerId;playerCards=r.cards;localStorage.setItem("tc_player_"+c,playerId);
+  role="player";code=c;playerId=r.playerId;playerCards=r.cards;localStorage.setItem("tc_player_"+c,playerId);localStorage.setItem("tc_nickname_"+c,nickname||"Giocatore");localStorage.setItem("tc_cardcount_"+c,$("cardCount").value);
   $("playerName").textContent=escapeHtml(nickname||"Giocatore");$("playerCode").textContent=c;
   drawn=r.game.drawn||[];markedNumbers=r.marks||[];renderCards(drawn,markedNumbers);$("playerLast").textContent=r.game.currentNumber??"—";renderSmorfia(r.game.currentNumber);show("player");
 };
