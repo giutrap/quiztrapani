@@ -1219,3 +1219,20 @@
   #host .side-panel .player-chip { font-size:15px; padding:9px 12px; }
   #host .side-panel .leader-line strong { font-size:15px; }
 }
+
+
+/* Controllo discreto dei segnali sonori dei premi */
+#host .wins-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+#host .wins-heading h3 { margin:0; }
+#host .win-sound-toggle {
+ border:1px solid #d8d3df;
+ border-radius:20px;
+ padding:6px 9px;
+ background:#f4f0e8;
+ color:#171329;
+ font:800 9px "DM Sans",sans-serif;
+ letter-spacing:.4px;
+ cursor:pointer;
+ white-space:nowrap;
+}
+#host .win-sound-toggle[aria-pressed="false"] { background:#e9e6ed; color:#77717f; }
