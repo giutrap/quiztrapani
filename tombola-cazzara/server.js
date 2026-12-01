@@ -61,7 +61,7 @@ function emitState(g) {
   io.to(g.code).emit("game:state", publicGame(g));
   for (const p of g.players.values()) {
     const s=io.sockets.sockets.get(p.socketId);
-    if (s) s.emit("player:cards", { cards:p.cards, marks:g.drawn });
+    if (s) s.emit("player:cards", { cards:p.cards, drawn:g.drawn, marks:p.marks||[] });
   }
 }
 function evaluate(g) {
@@ -141,12 +141,28 @@ io.on("connection", socket => {
     let p=g.players.get(id);
     if(!p) {
       const n=Math.max(1,Math.min(2,Number(count)||1));
-      p={id,nickname:String(nickname||"Giocatore").trim().slice(0,22)||"Giocatore",cards:Array.from({length:n},makeCard),socketId:socket.id};
+      p={id,nickname:String(nickname||"Giocatore").trim().slice(0,22)||"Giocatore",cards:Array.from({length:n},makeCard),marks:[],socketId:socket.id};
       g.players.set(id,p);
     } else p.socketId=socket.id;
     socket.join(g.code);
-    cb({ok:true,playerId:id,cards:p.cards,game:publicGame(g)});
+    cb({ok:true,playerId:id,cards:p.cards,marks:p.marks||[],game:publicGame(g)});
     emitState(g);
+  });
+  socket.on("player:mark", ({code,playerId,number},cb) => {
+    const g=games.get(String(code||"").trim());
+    if(!g || g.status==="finished") return cb({ok:false,error:"La partita non è disponibile"});
+    const p=g.players.get(String(playerId||""));
+    if(!p || p.socketId!==socket.id) return cb({ok:false,error:"Giocatore non riconosciuto"});
+    const n=Number(number);
+    if(!Number.isInteger(n) || n<1 || n>90 || !g.drawn.includes(n))
+      return cb({ok:false,error:"Questo numero non è ancora stato estratto"});
+    if(!p.cards.some(card=>card.flat().includes(n)))
+      return cb({ok:false,error:"Questo numero non compare nelle tue cartelle"});
+    p.marks=p.marks||[];
+    if(p.marks.includes(n)) p.marks=p.marks.filter(value=>value!==n);
+    else p.marks.push(n);
+    socket.emit("player:cards",{cards:p.cards,drawn:g.drawn,marks:p.marks});
+    cb({ok:true,marks:p.marks});
   });
   socket.on("host:duration", ({code,hostKey,duration},cb) => {
     const g=games.get(String(code||""));
