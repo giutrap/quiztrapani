@@ -43,7 +43,17 @@ function stopDrawRoll(){
 }
 
 function request(event,data){return new Promise(resolve=>socket.emit(event,data,resolve));}
-function renderBoard(numbers){const set=new Set(numbers||[]);$("board").innerHTML=Array.from({length:90},(_,i)=>i+1).map(n=>`<div class="ball ${set.has(n)?"out":""}">${n}</div>`).join("");}
+function renderBoard(numbers){
+ const set=new Set(numbers||[]),board=$("board"),display=$("drawDisplay");
+ board.innerHTML="";
+ board.appendChild(display);
+ for(let n=1;n<=90;n++){
+  const ball=document.createElement("div");
+  ball.className="ball"+(set.has(n)?" out":"");
+  ball.textContent=n;
+  board.appendChild(ball);
+ }
+}
 function renderState(g){
   if(!g)return;
   drawn=g.drawn||[];
