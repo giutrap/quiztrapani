@@ -96,7 +96,7 @@ function renderCards(available,marks){
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("hostBtn").onclick=async()=>{
-  role="host"; if(ambienceReady&&!ambienceOn)toggleAmbience(true); const r=await request("host:create",{});
+  role="host"; unlockWinAudio(); if(ambienceReady&&!ambienceOn)toggleAmbience(true); const r=await request("host:create",{});
   if(!r.ok)return alert("Non riesco a creare la partita");
   code=r.code;hostKey=r.hostKey;localStorage.setItem("tc_host",JSON.stringify({code,hostKey}));
   $("roomCode").textContent=code;
@@ -105,7 +105,7 @@ $("hostBtn").onclick=async()=>{
   show("host");renderState(r.game);
 };
 $("demoBtn").onclick=async()=>{
-  const button=$("demoBtn");button.disabled=true;button.textContent="🎲 PREPARO LA PARTITA…";
+  const button=$("demoBtn");unlockWinAudio();button.disabled=true;button.textContent="🎲 PREPARO LA PARTITA…";
   try{
     const r=await request("host:createDemo",{});
     if(!r.ok){$("joinMessage").textContent=r.error||"Non riesco ad avviare la partita di prova.";show("join");return;}
@@ -129,6 +129,7 @@ $("enterBtn").onclick=async()=>{
   drawn=r.game.drawn||[];markedNumbers=r.marks||[];renderCards(drawn,markedNumbers);$("playerLast").textContent=r.game.currentNumber??"—";renderSmorfia(r.game.currentNumber);show("player");
 };
 $("drawBtn").onclick=async()=>{
+  unlockWinAudio();
   startDrawRoll();
   const r=await request("host:draw",{code,hostKey});
   if(!r.ok){stopDrawRoll();$("hostMessage").textContent=r.error;}
@@ -169,7 +170,65 @@ $("cards").addEventListener("click",async event=>{
  markedNumbers=result.marks||[];
  renderCards(drawn,markedNumbers);
 });
-socket.on("game:wins",wins=>{const text=wins.map(w=>w.nickname+" ha fatto "+w.tier+"!").join(" · ");if(role==="player")$("playerWins").textContent="🏆 "+text;if(role==="host")$("hostMessage").textContent="🏆 "+text;});
+/* Cinque segnali sonori sintetizzati per i traguardi: nessun MP3 esterno. */
+let winAudioContext=null,winSoundsEnabled=true,winSoundQueue=Promise.resolve();
+const winMelodies={
+ Ambo:[{f:784,d:.14},{f:988,d:.20}],
+ Terno:[{f:523,d:.13},{f:659,d:.13},{f:784,d:.24}],
+ Quaterna:[{f:523,d:.12},{f:659,d:.12},{f:784,d:.12},{f:1047,d:.28}],
+ Cinquina:[{f:392,d:.16},{f:523,d:.16},{f:659,d:.16},{f:784,d:.16},{f:1047,d:.34}],
+ TOMBOLA:[{f:523,d:.16},{f:659,d:.16},{f:784,d:.16},{f:1047,d:.20},{f:1319,d:.22},{f:1568,d:.48}]
+};
+async function unlockWinAudio(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return false;
+  if(!winAudioContext)winAudioContext=new AudioCtx();
+  if(winAudioContext.state==="suspended")await winAudioContext.resume();
+  return winAudioContext.state==="running";
+ }catch(e){return false;}
+}
+function playWinMelody(tier){
+ if(!winSoundsEnabled||!winAudioContext||winAudioContext.state!=="running")return;
+ const notes=winMelodies[tier];if(!notes)return;
+ const ctx=winAudioContext;let at=ctx.currentTime+.035;
+ const wave=tier==="TOMBOLA"?"triangle":tier==="Cinquina"?"sawtooth":"sine";
+ notes.forEach((note,index)=>{
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=wave;osc.frequency.setValueAtTime(note.f,at);
+  if(tier==="TOMBOLA"&&index===notes.length-1)osc.frequency.exponentialRampToValueAtTime(note.f*1.5,at+note.d);
+  gain.gain.setValueAtTime(.0001,at);
+  gain.gain.exponentialRampToValueAtTime(tier==="TOMBOLA"?.16:.11,at+.018);
+  gain.gain.exponentialRampToValueAtTime(.0001,at+note.d);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(at);osc.stop(at+note.d+.025);
+  at+=note.d+.055;
+ });
+}
+function queueWinSounds(wins){
+ if(!winSoundsEnabled||role!=="host"||!Array.isArray(wins))return;
+ winSoundQueue=winSoundQueue.then(async()=>{
+  for(const win of wins){
+   if(!winSoundsEnabled)break;
+   playWinMelody(win.tier);
+   const duration=(winMelodies[win.tier]||[]).reduce((sum,n)=>sum+n.d+.055,0);
+   await new Promise(resolve=>setTimeout(resolve,(duration+.18)*1000));
+  }
+ }).catch(()=>{});
+}
+const winSoundToggle=$("winSoundToggle");
+if(winSoundToggle)winSoundToggle.onclick=()=>{
+ winSoundsEnabled=!winSoundsEnabled;
+ winSoundToggle.textContent=winSoundsEnabled?"🔔 SUONI ON":"🔕 SUONI OFF";
+ winSoundToggle.setAttribute("aria-pressed",String(winSoundsEnabled));
+ if(!winSoundsEnabled)winSoundQueue=Promise.resolve();
+ else unlockWinAudio();
+};
+socket.on("game:wins",wins=>{
+ const summary=wins.map(w=>w.nickname+" ha fatto "+w.tier+"!").join(" · ");
+ if(role==="player")$("playerWins").textContent="🏆 "+summary;
+ if(role==="host"){$("hostMessage").textContent="🏆 "+summary;queueWinSounds(wins);}
+});
 
 const jingleSources=["/sounds/01-alleluja.mp3","/sounds/02-applausi.m4a","/sounds/03-deleterio.mp3","/sounds/04-numero-ingrato.mp3","/sounds/05-radetzky-march.mp3","/sounds/06-sigla-cazzara-lunga.mp3","/sounds/07-sigla-cazzara-breve.mp3","/sounds/08-vaffa.mp3","/sounds/09-warning.mp3"];
 const jingleAudio=jingleSources.map(src=>{const audio=new Audio(src);audio.preload="auto";return audio;});
