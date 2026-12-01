@@ -96,7 +96,7 @@ function evaluate(g) {
           const key=ci+":"+r+":"+tier;
           if (hit>=needed && !g.claimed.has(p.id+":"+key)) {
             g.claimed.add(p.id+":"+key);
-            wins.push({nickname:p.nickname,card:ci+1,tier,row:r+1});
+            wins.push({id:crypto.randomUUID(),playerId:p.id,nickname:p.nickname,card:ci+1,tier,row:r+1});
           }
         }
       }
@@ -105,7 +105,7 @@ function evaluate(g) {
       const key=ci+":tombola";
       if (hit===total && !g.claimed.has(p.id+":"+key)) {
         g.claimed.add(p.id+":"+key);
-        wins.push({nickname:p.nickname,card:ci+1,tier:"TOMBOLA"});
+        wins.push({id:crypto.randomUUID(),playerId:p.id,nickname:p.nickname,card:ci+1,tier:"TOMBOLA"});
       }
     });
   }
@@ -165,6 +165,30 @@ io.on("connection", socket => {
     const joinUrl=process.env.PUBLIC_URL ? process.env.PUBLIC_URL.replace(/\/$/,"")+"/?join="+code : "";
     let qr=null;if(joinUrl)qr=await QRCode.toDataURL(joinUrl,{width:260,margin:1});
     cb({ok:true,code,hostKey,joinUrl,qr,game:publicGame(g)});
+  });
+  socket.on("host:verifyWin", ({code,hostKey,winId},cb) => {
+    const g=games.get(String(code||""));
+    if(!g || g.hostKey!==hostKey || g.hostSocket!==socket.id) return cb({ok:false,error:"Solo la console della partita può verificare le vincite"});
+    const win=g.wins.find(item=>item.id===String(winId||""));
+    if(!win) return cb({ok:false,error:"Vincita non trovata nella partita"});
+    const p=g.players.get(win.playerId);
+    if(!p || !p.cards[win.card-1]) return cb({ok:false,error:"Cartella del giocatore non disponibile"});
+    const card=p.cards[win.card-1];
+    const drawnSet=new Set(g.drawn);
+    let winningNumbers=[];
+    let valid=false;
+    if(win.tier==="TOMBOLA"){
+      winningNumbers=card.flat().filter(n=>n!==null);
+      valid=winningNumbers.every(n=>drawnSet.has(n));
+    } else {
+      const rowIndex=Number(win.row)-1;
+      if(rowIndex<0 || rowIndex>2) return cb({ok:false,error:"Riga della vincita non valida"});
+      const row=card[rowIndex].filter(n=>n!==null);
+      winningNumbers=row.filter(n=>drawnSet.has(n));
+      const needed={Ambo:2,Terno:3,Quaterna:4,Cinquina:5}[win.tier]||99;
+      valid=winningNumbers.length>=needed;
+    }
+    cb({ok:true,win:{nickname:win.nickname,tier:win.tier,card:win.card,row:win.row},card,drawn:g.drawn,winningNumbers,valid});
   });
   socket.on("host:resume", ({code,hostKey},cb) => {
     const g=games.get(String(code||""));
