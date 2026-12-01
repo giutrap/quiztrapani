@@ -64,7 +64,21 @@ function renderState(g){
   $("history").innerHTML=drawn.length?drawn.slice(-8).reverse().map(n=>`<span>${n}</span>`).join(""):'<span class="muted">Ancora nessun numero. Che ansia.</span>';
   $("playerCount").textContent=g.players.length;
   $("playerList").innerHTML=g.players.length?g.players.map(p=>`<span class="player-chip">${escapeHtml(p.nickname)} · ${p.cards} cart.</span>`).join(""):'<span class="muted">Aspettiamo i giocatori...</span>';
-  $("wins").innerHTML=(g.wins||[]).slice(-8).reverse().map(w=>`<div class="win-line">🏆 ${escapeHtml(w.nickname)} · ${w.tier} · cartella ${w.card}</div>`).join("");
+  const tierOrder={Ambo:1,Terno:2,Quaterna:3,Cinquina:4,TOMBOLA:5};
+  const tierClass={Ambo:"ambo",Terno:"terno",Quaterna:"quaterna",Cinquina:"cinquina",TOMBOLA:"tombola"};
+  const progress=new Map();
+  (g.wins||[]).forEach(w=>{
+    const rank=tierOrder[w.tier]||0;
+    const prev=progress.get(w.nickname)||{nickname:w.nickname,best:"",rank:0,steps:0,card:w.card};
+    prev.steps+=rank;
+    if(rank>prev.rank){prev.rank=rank;prev.best=w.tier;prev.card=w.card;}
+    progress.set(w.nickname,prev);
+  });
+  const leaders=[...progress.values()].sort((x,y)=>y.rank-x.rank||y.steps-x.steps||x.nickname.localeCompare(y.nickname));
+  const recent=(g.wins||[]).slice(-5).reverse();
+  $("wins").innerHTML=leaders.length
+    ? '<div class="leaderboard">'+leaders.map((p,i)=>'<div class="leader-line '+tierClass[p.best]+'"><span class="leader-position">'+(i+1)+'</span><strong>'+escapeHtml(p.nickname)+'</strong><span class="leader-tier">'+escapeHtml(p.best)+'</span></div>').join("")+'</div><div class="wins-history-title">ULTIMI TRAGUARDI</div>'+recent.map(w=>'<div class="win-line '+tierClass[w.tier]+'">🏆 '+escapeHtml(w.nickname)+' · '+escapeHtml(w.tier)+' · cartella '+w.card+'</div>').join("")
+    : '<span class="muted">Ancora nessuna vincita. Per ora.</span>';
   $("duration").value=String(g.duration);
   renderBoard(drawn);
   $("drawBtn").disabled=g.status!=="ready"||drawn.length>=90;
