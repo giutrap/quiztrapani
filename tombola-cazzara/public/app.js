@@ -374,7 +374,7 @@ $("drawBtn").onclick=async()=>{
   startDrawRoll();
   try{
    const r=await request("host:draw",{code,hostKey});
-   if(!r.ok){stopDrawRoll();$("hostMessage").textContent=r.error;renderState((await request("host:state",{code,hostKey})).game);}
+   if(!r.ok){stopDrawRoll();$("hostMessage").textContent=r.error;}
    else $("hostMessage").textContent="Bocce in movimento. Vietato sbirciare.";
   }finally{drawRequestPending=false;}
 };
