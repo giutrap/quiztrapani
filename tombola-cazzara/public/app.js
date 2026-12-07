@@ -280,7 +280,7 @@ socket.on("game:wins",wins=>{
  if(role==="host"){$("hostMessage").textContent="🏆 "+summary;queueWinSounds(wins);}
 });
 
-const jingleSources=["/sounds/01-alleluja.mp3","/sounds/02-applausi.m4a","/sounds/03-deleterio.mp3","/sounds/04-numero-ingrato.mp3","/sounds/05-radetzky-march.mp3","/sounds/06-sigla-cazzara-lunga.mp3","/sounds/07-sigla-cazzara-breve.mp3","/sounds/08-vaffa.mp3","/sounds/09-warning.mp3","/sounds/cinquina_bcetto_def.mp3","/sounds/11-tombola.mp3"];
+const jingleSources=["/sounds/01-alleluja.mp3","/sounds/02-applausi.m4a","/sounds/03-deleterio.mp3","/sounds/04-numero-ingrato.mp3","/sounds/05-radetzky-march.mp3","/sounds/06-sigla-cazzara-lunga.mp3","/sounds/07-sigla-cazzara-breve.mp3","/sounds/08-vaffa.mp3","/sounds/09-warning.mp3","/sounds/cinquina_bcetto_def.mp3","/sounds/11-tombola.mp3","/sounds/le madonne_1 (mp3cut.net).mp3"];
 const jingleAudio=jingleSources.map((src,index)=>{const audio=new Audio(src);audio.preload="auto";if(index===8)audio.volume=0.4;return audio;});
 const jingleButtons=[...document.querySelectorAll("[data-jingle]")];
 function stopJingles(){
