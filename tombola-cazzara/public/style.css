@@ -1295,3 +1295,36 @@
 #host .leader-line-button:hover { filter:brightness(.96); transform:translateX(2px); }
 #host .leader-line-button:focus-visible { outline:3px solid #171329; outline-offset:2px; }
 #host .leader-line-button .leader-tier { margin-left:auto; }
+
+
+/* Pulsante del riepilogo vocale, posizionato immediatamente sotto il QR code. */
+#host .control-panel .qr-actions {
+  grid-area: qr;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  gap:7px;
+  min-width:0;
+  width:100%;
+}
+#host .control-panel .qr-actions .qr-wrap {
+  grid-area:auto;
+  width:100%;
+  margin:2px auto;
+}
+#host .control-panel .summary-btn {
+  width:100%;
+  margin:0;
+  padding:10px 5px;
+  min-height:36px;
+  border-radius:9px;
+  box-shadow:0 3px 0 var(--ink);
+  font-size:clamp(8px, .65vw, 11px);
+  line-height:1.15;
+  white-space:normal;
+}
+#host .control-panel .summary-btn.is-speaking {
+  background:var(--hot);
+  color:white;
+}
