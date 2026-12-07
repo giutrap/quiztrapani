@@ -3,6 +3,48 @@ const $=id=>document.getElementById(id);
 let role=null,code=null,hostKey=null,playerId=null,playerCards=[],drawn=[],markedNumbers=[],lastNumber=null;
 const sections=["home","host","join","player"];
 
+/* Riepilogo vocale dei numeri estratti tramite sintesi vocale del browser. */
+let summaryUtterance=null;
+const summaryButton=$("summaryBtn");
+function resetSummaryButton(){
+ if(!summaryButton)return;
+ summaryButton.textContent="🔊 RIEPILOGO NUMERI";
+ summaryButton.classList.remove("is-speaking");
+ summaryUtterance=null;
+}
+if(summaryButton){
+ summaryButton.addEventListener("click",()=>{
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+   $("hostMessage").textContent="La sintesi vocale non è supportata da questo browser.";
+   return;
+  }
+  if(window.speechSynthesis.speaking||summaryUtterance){
+   window.speechSynthesis.cancel();
+   resetSummaryButton();
+   $("hostMessage").textContent="Riepilogo vocale interrotto.";
+   return;
+  }
+  if(!drawn.length){
+   $("hostMessage").textContent="Non è ancora uscito nessun numero da riepilogare.";
+   return;
+  }
+  const utterance=new SpeechSynthesisUtterance("Sono usciti "+drawn.length+" numeri. Riepilogo in ordine di estrazione: "+drawn.join(", ")+".");
+  utterance.lang="it-IT";
+  utterance.rate=0.9;
+  utterance.pitch=1;
+  const italianVoice=window.speechSynthesis.getVoices().find(voice=>voice.lang&&voice.lang.toLowerCase().startsWith("it"));
+  if(italianVoice)utterance.voice=italianVoice;
+  utterance.onend=resetSummaryButton;
+  utterance.onerror=resetSummaryButton;
+  summaryUtterance=utterance;
+  summaryButton.textContent="■ INTERROMPI RIEPILOGO";
+  summaryButton.classList.add("is-speaking");
+  $("hostMessage").textContent="Riepilogo vocale dei numeri estratti in corso.";
+  window.speechSynthesis.speak(utterance);
+ });
+}
+
+
 function renderSmorfia(n){
  const x=n?window.SMORFIA_DATA[n-1]:null;
  const h=$("smorfiaLine"),p=$("playerSmorfia");
