@@ -3,17 +3,22 @@ const $=id=>document.getElementById(id);
 let role=null,code=null,hostKey=null,playerId=null,playerCards=[],drawn=[],markedNumbers=[],lastNumber=null;
 const sections=["home","host","join","player"];
 
-/* Riepilogo vocale dei numeri estratti tramite sintesi vocale del browser. */
+/* Riepilogo vocale in ordine crescente, accompagnato dal sottofondo suspense. */
 let summaryUtterance=null;
 const summaryButton=$("summaryBtn");
+const summaryAudio=new Audio("/sounds/suspense%20(mp3cut.net).m4a");
+summaryAudio.preload="auto";
+summaryAudio.loop=true;
+summaryAudio.volume=0.18;
 function resetSummaryButton(){
+ if(summaryAudio){summaryAudio.pause();summaryAudio.currentTime=0;}
  if(!summaryButton)return;
  summaryButton.textContent="🔊 RIEPILOGO NUMERI";
  summaryButton.classList.remove("is-speaking");
  summaryUtterance=null;
 }
 if(summaryButton){
- summaryButton.addEventListener("click",()=>{
+ summaryButton.addEventListener("click",async()=>{
   if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
    $("hostMessage").textContent="La sintesi vocale non è supportata da questo browser.";
    return;
@@ -41,17 +46,11 @@ if(summaryButton){
   summaryButton.textContent="■ INTERROMPI RIEPILOGO";
   summaryButton.classList.add("is-speaking");
   $("hostMessage").textContent="Riepilogo vocale dei numeri estratti in corso.";
+  try{summaryAudio.currentTime=0;await summaryAudio.play();}catch(e){$("hostMessage").textContent="Sottofondo non disponibile; prosegue il riepilogo vocale.";}
   window.speechSynthesis.speak(utterance);
  });
 }
 
-
-function renderSmorfia(n){
- const x=n?window.SMORFIA_DATA[n-1]:null;
- const h=$("smorfiaLine"),p=$("playerSmorfia");
- if(h){h.classList.toggle("hidden",!x);h.innerHTML=x?'<span class="smorfia-meaning">'+escapeHtml(x.meaning)+'</span><span class="smorfia-joke">“'+escapeHtml(x.joke)+'”</span><span class="smorfia-label">SMORFIA NAPOLETANA · VERSIONE CAZZARA</span>':'';}
- if(p){p.classList.toggle("hidden",!x);p.innerHTML=x?'<strong>'+escapeHtml(x.meaning)+'</strong><span>“'+escapeHtml(x.joke)+'”</span>':'';}
-}
 function show(id){sections.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 
 /* Effetto suspense: rullo leggero di palline generato dal browser, senza file esterni. */
