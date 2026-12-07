@@ -3,34 +3,54 @@ const $=id=>document.getElementById(id);
 let role=null,code=null,hostKey=null,playerId=null,playerCards=[],drawn=[],markedNumbers=[],lastNumber=null;
 const sections=["home","host","join","player"];
 
-/* Riepilogo vocale in ordine crescente, accompagnato dal sottofondo suspense. */
-let summaryUtterance=null;
+/* Riepilogo numeri: audio ambientale e sintesi vocale sono indipendenti. */
+let summaryUtterance=null,summaryActive=false;
 const summaryButton=$("summaryBtn");
 const summaryAudio=new Audio("/sounds/suspense%20(mp3cut.net).m4a");
 summaryAudio.preload="auto";
 summaryAudio.loop=true;
 summaryAudio.volume=0.18;
+summaryAudio.load();
 function resetSummaryButton(){
- if(summaryAudio){summaryAudio.pause();summaryAudio.currentTime=0;}
+ summaryAudio.pause();
+ try{summaryAudio.currentTime=0;}catch(e){}
+ summaryActive=false;
+ summaryUtterance=null;
  if(!summaryButton)return;
  summaryButton.textContent="🔊 RIEPILOGO NUMERI";
  summaryButton.classList.remove("is-speaking");
- summaryUtterance=null;
 }
 if(summaryButton){
- summaryButton.addEventListener("click",async()=>{
-  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
-   $("hostMessage").textContent="La sintesi vocale non è supportata da questo browser.";
-   return;
-  }
-  if(window.speechSynthesis.speaking||summaryUtterance){
-   window.speechSynthesis.cancel();
+ summaryButton.addEventListener("click",()=>{
+  if(summaryActive){
+   if("speechSynthesis" in window)window.speechSynthesis.cancel();
    resetSummaryButton();
-   $("hostMessage").textContent="Riepilogo vocale interrotto.";
+   $("hostMessage").textContent="Riepilogo interrotto.";
    return;
   }
   if(!drawn.length){
    $("hostMessage").textContent="Non è ancora uscito nessun numero da riepilogare.";
+   return;
+  }
+  summaryActive=true;
+  summaryButton.textContent="■ INTERROMPI RIEPILOGO";
+  summaryButton.classList.add("is-speaking");
+  $("hostMessage").textContent="Avvio del sottofondo e del riepilogo numerico…";
+  /* play() viene invocato direttamente nel gesto dell'utente: evita blocchi autoplay. */
+  try{
+   summaryAudio.currentTime=0;
+   const playback=summaryAudio.play();
+   if(playback&&typeof playback.catch==="function"){
+    playback.catch(error=>{
+     if(!summaryActive)return;
+     $("hostMessage").textContent="Sottofondo non avviato ("+(error.name||"errore")+"). La voce può comunque proseguire.";
+    });
+   }
+  }catch(error){
+   $("hostMessage").textContent="Sottofondo non disponibile; provo comunque il riepilogo vocale.";
+  }
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+   $("hostMessage").textContent="Sottofondo in riproduzione. La sintesi vocale non è supportata da questo browser.";
    return;
   }
   const sortedNumbers=[...drawn].sort((a,b)=>a-b);
@@ -40,16 +60,21 @@ if(summaryButton){
   utterance.pitch=1;
   const italianVoice=window.speechSynthesis.getVoices().find(voice=>voice.lang&&voice.lang.toLowerCase().startsWith("it"));
   if(italianVoice)utterance.voice=italianVoice;
-  utterance.onend=resetSummaryButton;
-  utterance.onerror=resetSummaryButton;
+  utterance.onend=()=>{if(summaryActive){resetSummaryButton();$("hostMessage").textContent="Riepilogo completato."; }};
+  utterance.onerror=event=>{
+   if(summaryActive){
+    $("hostMessage").textContent="La voce si è interrotta ("+(event.error||"errore") +"); il sottofondo resta attivo.";
+    summaryUtterance=null;
+   }
+  };
   summaryUtterance=utterance;
-  summaryButton.textContent="■ INTERROMPI RIEPILOGO";
-  summaryButton.classList.add("is-speaking");
   $("hostMessage").textContent="Riepilogo vocale dei numeri estratti in corso.";
-  try{summaryAudio.currentTime=0;await summaryAudio.play();}catch(e){$("hostMessage").textContent="Sottofondo non disponibile; prosegue il riepilogo vocale.";}
   window.speechSynthesis.speak(utterance);
  });
 }
+summaryAudio.addEventListener("error",()=>{
+ if(summaryActive)$("hostMessage").textContent="Errore nel caricamento del file audio suspense.";
+});
 
 function show(id){sections.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 
