@@ -365,13 +365,18 @@ $("enterBtn").onclick=async()=>{
   $("playerName").textContent=escapeHtml(nickname||"Giocatore");$("playerCode").textContent=c;
   drawn=r.game.drawn||[];markedNumbers=r.marks||[];renderCards(drawn,markedNumbers);$("playerLast").textContent=r.game.currentNumber??"—";renderSmorfia(r.game.currentNumber);show("player");
 };
+let drawRequestPending=false;
 $("drawBtn").onclick=async()=>{
+  if(drawRequestPending||$("drawBtn").disabled)return;
   unlockWinAudio();
+  if(role==="classic"){startDrawRoll();drawClassicNumber();return;}
+  drawRequestPending=true;$("drawBtn").disabled=true;
   startDrawRoll();
-  if(role==="classic"){drawClassicNumber();return;}
-  const r=await request("host:draw",{code,hostKey});
-  if(!r.ok){stopDrawRoll();$("hostMessage").textContent=r.error;}
-  else $("hostMessage").textContent="Bocce in movimento. Vietato sbirciare.";
+  try{
+   const r=await request("host:draw",{code,hostKey});
+   if(!r.ok){stopDrawRoll();$("hostMessage").textContent=r.error;renderState((await request("host:state",{code,hostKey})).game);}
+   else $("hostMessage").textContent="Bocce in movimento. Vietato sbirciare.";
+  }finally{drawRequestPending=false;}
 };
 $("duration").onchange=async()=>{if(role==="classic")return;const r=await request("host:duration",{code,hostKey,duration:$("duration").value});if(!r.ok)$("hostMessage").textContent=r.error;};
 $("finishBtn").onclick=async()=>{if(!confirm("Vuoi davvero chiudere la partita?"))return;if(role==="classic"){classicFinished=true;if(classicTimer)clearTimeout(classicTimer);stopDrawRoll();$("timer").classList.add("hidden");$("drawBtn").disabled=true;$("hostMessage").textContent="Partita classica chiusa. Nessun altro numero verrà estratto.";$("newGameBtn").classList.remove("hidden");$("finishBtn").disabled=true;return;}const r=await request("host:finish",{code,hostKey});if(r.ok){$("hostMessage").textContent="Partita chiusa. Il banco ringrazia."; $("newGameBtn").classList.remove("hidden"); $("finishBtn").disabled=true;}};
@@ -565,4 +570,17 @@ $("ambienceVolume").addEventListener("input",e=>{ambienceAudio.volume=Number(e.t
 loadAmbience();
 
 const params=new URLSearchParams(location.search);if(params.get("join")){$("joinCode").value=params.get("join");show("join");}
-const saved=localStorage.getItem("tc_host");if(saved){try{const s=JSON.parse(saved);socket.on("connect",async()=>{if(role)return;const r=await request("host:resume",s);if(r.ok){role="host";code=s.code;hostKey=s.hostKey;$("roomCode").textContent=code;show("host");renderState(r.game);}});}catch(e){}}
+const saved=localStorage.getItem("tc_host");if(saved){try{const s=JSON.parse(saved);socket.on("connect",async()=>{
+ if(role==="player"||role==="classic")return;
+ const resumed=await request("host:resume",s);
+ if(!resumed.ok){$("hostMessage").textContent=resumed.error||"Riconnessione della regia non riuscita.";return;}
+ role="host";classicMode=false;code=s.code;hostKey=s.hostKey;
+ $("roomCode").textContent=code;show("host");renderState(resumed.game);
+ if(resumed.game?.status==="suspense"){
+  $("hostMessage").textContent="Connessione ripristinata: estrazione in corso, attendo il numero dal server.";
+  startDrawRoll();
+ }else{
+  stopDrawRoll();
+  $("hostMessage").textContent="Connessione ripristinata. Regia sincronizzata con il server.";
+ }
+ });}catch(e){}}
