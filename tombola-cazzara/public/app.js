@@ -218,6 +218,8 @@ function renderBoard(numbers){
 function renderState(g){
   if(!g)return;
   drawn=g.drawn||[];
+  const nearFinishBox=$("nearFinish");
+  if(nearFinishBox&&!nearFinishBox.dataset.received)nearFinishBox.classList.add("hidden");
   $("drawCount").textContent=drawn.length+" / 90 estratti";
   $("stageNumber").textContent=g.currentNumber??"?";
   renderSmorfia(g.currentNumber);
@@ -325,6 +327,22 @@ $("drawBtn").onclick=async()=>{
 $("duration").onchange=async()=>{const r=await request("host:duration",{code,hostKey,duration:$("duration").value});if(!r.ok)$("hostMessage").textContent=r.error;};
 $("finishBtn").onclick=async()=>{if(confirm("Vuoi davvero chiudere la partita?")){const r=await request("host:finish",{code,hostKey});if(r.ok){$("hostMessage").textContent="Partita chiusa. Il banco ringrazia."; $("newGameBtn").classList.remove("hidden"); $("finishBtn").disabled=true;}}};
 $("newGameBtn").onclick=()=>{localStorage.removeItem("tc_host");role=null;code=null;hostKey=null;playerId=null;playerCards=[];drawn=[];lastNumber=null;$("newGameBtn").classList.add("hidden");$("finishBtn").disabled=false;$("hostMessage").textContent="";show("home");};
+socket.on("host:near-finish",candidates=>{
+ if(role!=="host")return;
+ const box=$("nearFinish");
+ if(!box)return;
+ box.dataset.received="true";
+ if(!Array.isArray(candidates)||!candidates.length){
+  box.innerHTML="";
+  box.classList.add("hidden");
+  return;
+ }
+ box.innerHTML=candidates.map(candidate=>{
+  const label=candidate.missing===1?"MANCA 1 NUMERO":"MANCANO 2 NUMERI";
+  return '<span class="near-finish-chip '+(candidate.missing===1?"one-left":"two-left")+'"><strong>'+label+'</strong><span>'+escapeHtml(candidate.nickname)+' · CART. '+candidate.card+'</span></span>';
+ }).join("");
+ box.classList.remove("hidden");
+});
 socket.on("game:state",g=>{
  if(!g||g.code!==code)return;
  if(role==="host")renderState(g);
