@@ -3,28 +3,54 @@ const $=id=>document.getElementById(id);
 let role=null,code=null,hostKey=null,playerId=null,playerCards=[],drawn=[],markedNumbers=[],lastNumber=null;
 const sections=["home","host","join","player"];
 
-/* Riepilogo numeri: audio ambientale e sintesi vocale sono indipendenti. */
+/* Musica suspense del riepilogo: avvio e arresto esclusivamente manuali. */
 let summaryUtterance=null,summaryActive=false;
 const summaryButton=$("summaryBtn");
-const summaryAudio=new Audio("/sounds/suspense%20(mp3cut.net).m4a");
-summaryAudio.preload="auto";
-summaryAudio.loop=true;
-summaryAudio.volume=0.18;
-summaryAudio.load();
-function resetSummaryButton(){
- summaryAudio.pause();
- try{summaryAudio.currentTime=0;}catch(e){}
- summaryActive=false;
- summaryUtterance=null;
- if(!summaryButton)return;
- summaryButton.textContent="🔊 RIEPILOGO NUMERI";
- summaryButton.classList.remove("is-speaking");
+const suspenseButton=$("suspenseBtn");
+const suspenseAudio=new Audio("/sounds/suspense%20(mp3cut.net).m4a");
+suspenseAudio.preload="auto";
+suspenseAudio.loop=true;
+suspenseAudio.volume=0.18;
+suspenseAudio.load();
+function stopSuspenseMusic(){
+ suspenseAudio.pause();
+ try{suspenseAudio.currentTime=0;}catch(e){}
+ if(suspenseButton){
+  suspenseButton.textContent="🎵 AVVIA MUSICA SUSPENSE";
+  suspenseButton.classList.remove("is-speaking");
+  suspenseButton.setAttribute("aria-pressed","false");
+ }
 }
+if(suspenseButton){
+ suspenseButton.addEventListener("click",()=>{
+  if(!suspenseAudio.paused){
+   stopSuspenseMusic();
+   $("hostMessage").textContent="Musica suspense interrotta.";
+   return;
+  }
+  suspenseAudio.currentTime=0;
+  suspenseAudio.play().then(()=>{
+   suspenseButton.textContent="■ STOP MUSICA SUSPENSE";
+   suspenseButton.classList.add("is-speaking");
+   suspenseButton.setAttribute("aria-pressed","true");
+   $("hostMessage").textContent="Musica suspense in riproduzione. Fermala quando hai terminato il riepilogo.";
+  }).catch(error=>{
+   stopSuspenseMusic();
+   $("hostMessage").textContent="Non riesco ad avviare la musica ("+(error.name||"errore")+"). Premi di nuovo il pulsante.";
+  });
+ });
+}
+suspenseAudio.addEventListener("error",()=>{
+ if(suspenseButton)$("hostMessage").textContent="File della musica suspense non disponibile.";
+});
 if(summaryButton){
  summaryButton.addEventListener("click",()=>{
   if(summaryActive){
    if("speechSynthesis" in window)window.speechSynthesis.cancel();
-   resetSummaryButton();
+   summaryActive=false;
+   summaryUtterance=null;
+   summaryButton.textContent="🔊 RIEPILOGO NUMERI";
+   summaryButton.classList.remove("is-speaking");
    $("hostMessage").textContent="Riepilogo interrotto.";
    return;
   }
@@ -35,22 +61,11 @@ if(summaryButton){
   summaryActive=true;
   summaryButton.textContent="■ INTERROMPI RIEPILOGO";
   summaryButton.classList.add("is-speaking");
-  $("hostMessage").textContent="Avvio del sottofondo e del riepilogo numerico…";
-  /* play() viene invocato direttamente nel gesto dell'utente: evita blocchi autoplay. */
-  try{
-   summaryAudio.currentTime=0;
-   const playback=summaryAudio.play();
-   if(playback&&typeof playback.catch==="function"){
-    playback.catch(error=>{
-     if(!summaryActive)return;
-     $("hostMessage").textContent="Sottofondo non avviato ("+(error.name||"errore")+"). La voce può comunque proseguire.";
-    });
-   }
-  }catch(error){
-   $("hostMessage").textContent="Sottofondo non disponibile; provo comunque il riepilogo vocale.";
-  }
   if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
-   $("hostMessage").textContent="Sottofondo in riproduzione. La sintesi vocale non è supportata da questo browser.";
+   summaryActive=false;
+   summaryButton.textContent="🔊 RIEPILOGO NUMERI";
+   summaryButton.classList.remove("is-speaking");
+   $("hostMessage").textContent="La sintesi vocale non è supportata da questo browser. Puoi comunque usare la musica suspense con il pulsante dedicato.";
    return;
   }
   const sortedNumbers=[...drawn].sort((a,b)=>a-b);
@@ -60,21 +75,29 @@ if(summaryButton){
   utterance.pitch=1;
   const italianVoice=window.speechSynthesis.getVoices().find(voice=>voice.lang&&voice.lang.toLowerCase().startsWith("it"));
   if(italianVoice)utterance.voice=italianVoice;
-  utterance.onend=()=>{if(summaryActive){resetSummaryButton();$("hostMessage").textContent="Riepilogo completato."; }};
+  utterance.onend=()=>{
+   if(summaryActive){
+    summaryActive=false;
+    summaryUtterance=null;
+    summaryButton.textContent="🔊 RIEPILOGO NUMERI";
+    summaryButton.classList.remove("is-speaking");
+    $("hostMessage").textContent="Riepilogo completato. Se la musica è ancora in corso, puoi fermarla con il pulsante STOP.";
+   }
+  };
   utterance.onerror=event=>{
    if(summaryActive){
-    $("hostMessage").textContent="La voce si è interrotta ("+(event.error||"errore") +"); il sottofondo resta attivo.";
+    summaryActive=false;
     summaryUtterance=null;
+    summaryButton.textContent="🔊 RIEPILOGO NUMERI";
+    summaryButton.classList.remove("is-speaking");
+    $("hostMessage").textContent="La voce si è interrotta ("+(event.error||"errore")+"). La musica suspense, se attiva, continua fino allo STOP manuale.";
    }
   };
   summaryUtterance=utterance;
-  $("hostMessage").textContent="Riepilogo vocale dei numeri estratti in corso.";
+  $("hostMessage").textContent="Riepilogo vocale dei numeri estratti in corso. La musica si gestisce separatamente.";
   window.speechSynthesis.speak(utterance);
  });
 }
-summaryAudio.addEventListener("error",()=>{
- if(summaryActive)$("hostMessage").textContent="Errore nel caricamento del file audio suspense.";
-});
 
 function show(id){sections.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 
