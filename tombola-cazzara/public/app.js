@@ -98,8 +98,25 @@ if(summaryButton){
   summaryButton.classList.add("is-speaking");
   const sortedNumbers=[...drawn].sort((a,b)=>a-b);
   const italianVoice=window.speechSynthesis.getVoices().find(voice=>voice.lang&&voice.lang.toLowerCase().startsWith("it"));
-  $("hostMessage").textContent="Riepilogo vocale in corso: pausa di quasi un secondo tra ogni numero.";
-  speakSummaryNumbers(sortedNumbers,0,italianVoice);
+  $("hostMessage").textContent="Riepilogo vocale in corso: introduzione e poi numeri con pausa tra un’estrazione e l’altra.";
+  const introduction=new SpeechSynthesisUtterance("Ecco un riepilogo dei numeri estratti.");
+  introduction.lang="it-IT";
+  introduction.rate=0.9;
+  introduction.pitch=1;
+  if(italianVoice)introduction.voice=italianVoice;
+  introduction.onend=()=>{
+   if(summaryActive){
+    summaryTimer=setTimeout(()=>{
+     summaryTimer=null;
+     speakSummaryNumbers(sortedNumbers,0,italianVoice);
+    },650);
+   }
+  };
+  introduction.onerror=event=>{
+   if(summaryActive)resetSummarySpeech("La voce si è interrotta ("+(event.error||"errore")+").");
+  };
+  summaryUtterance=introduction;
+  window.speechSynthesis.speak(introduction);
  });
 }
 function show(id){sections.forEach(s=>$(s).classList.toggle("hidden",s!==id));}
