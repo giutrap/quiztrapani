@@ -28,7 +28,8 @@ if(summaryButton){
    $("hostMessage").textContent="Non è ancora uscito nessun numero da riepilogare.";
    return;
   }
-  const utterance=new SpeechSynthesisUtterance("Sono usciti "+drawn.length+" numeri. Riepilogo in ordine di estrazione: "+drawn.join(", ")+".");
+  const sortedNumbers=[...drawn].sort((a,b)=>a-b);
+  const utterance=new SpeechSynthesisUtterance("Sono usciti "+sortedNumbers.length+" numeri. Riepilogo in ordine crescente: "+sortedNumbers.join(", ")+".");
   utterance.lang="it-IT";
   utterance.rate=0.9;
   utterance.pitch=1;
