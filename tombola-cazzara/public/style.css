@@ -1335,3 +1335,32 @@
   background:var(--hot);
   color:white;
 }
+
+/* Modalità classica: stessa console Live, senza i pannelli multiplayer. */
+.classic-btn{background:#f4c542;color:#171329}
+.classic-mode main{max-width:1800px}
+.classic-mode .host-layout{grid-template-columns: minmax(150px, .72fr) minmax(205px, .95fr) minmax(0, 4fr);gap:10px;align-items:stretch}
+.classic-mode .host-sidebar,.classic-mode .qr-actions,.classic-mode .code-label,.classic-mode #roomCode,.classic-mode .muted + .muted{display:none!important}
+.classic-mode .control-panel{position:static;padding:14px}
+.classic-mode .stage-panel{min-width:0;padding:16px}
+.classic-mode .jingle-panel{margin:0;padding:10px}
+.classic-mode .jingle-grid{grid-template-columns:1fr;gap:5px}
+.classic-mode .jingle-slot{padding:4px}
+.classic-mode .jingle-play{padding:8px 4px;font-size:10px}
+.classic-mode .stage-panel .board{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.classic-mode .stage-panel .ball{font-size:clamp(11px,1vw,16px);border-radius:7px}
+.classic-mode .number-stage{background:#fff9ed;color:#171329;border:1px solid #ded8ca;min-height:260px}
+.classic-mode .number-stage #stageCaption{color:#171329}
+.classic-mode .number-stage .smorfia-joke{color:#171329}
+.classic-mode .number-stage .smorfia-label{color:#777}
+.classic-mode .number-stage .smorfia-meaning{color:#e52e3f}
+.classic-mode .classic-prizes{margin:12px 0;padding:10px;background:#f4f0e8;border:1px solid #ded8ca;border-radius:10px}
+.classic-prizes>strong{display:block;font-size:10px;letter-spacing:.7px;margin-bottom:8px}
+.classic-prize-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.classic-prize-grid button{border:0;border-radius:7px;padding:8px 4px;background:#171329;color:#fff;font:800 10px "DM Sans";cursor:pointer}
+.classic-prizes p{font-size:10px;line-height:1.35;color:#777;margin:8px 0 0}
+.classic-mode .draw-btn{margin-top:12px}
+.classic-mode .history{flex-wrap:wrap}
+.classic-mode .history-list span{background:#e52e3f;color:#fff}
+@media(max-width:1000px){.classic-mode .host-layout{grid-template-columns:1fr 2fr}.classic-mode .stage-panel{grid-column:1/-1}.classic-mode .jingle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.classic-mode .host-layout{grid-template-columns:1fr}.classic-mode .stage-panel{grid-column:auto}.classic-mode .stage-panel .board{grid-template-columns:repeat(10,minmax(0,1fr))}}
