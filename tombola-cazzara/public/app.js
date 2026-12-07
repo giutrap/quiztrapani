@@ -109,6 +109,33 @@ async function restorePlayerSession(){
 }
 socket.on("connect",()=>{if(role==="player")restorePlayerSession();});
 socket.on("disconnect",()=>{if(role==="player")$("playerStatus").textContent="Connessione interrotta. Riconnessione in corso…";});
+function renderSmorfia(number){
+ const stageLine=$("smorfiaLine");
+ const playerLine=$("playerSmorfia");
+ const n=Number(number);
+ if(!Number.isInteger(n)||n<1||n>90){
+  if(stageLine){stageLine.innerHTML="";stageLine.classList.add("hidden");}
+  if(playerLine){playerLine.innerHTML="";playerLine.classList.add("hidden");}
+  return;
+ }
+ const item=window.SMORFIA_DATA&&window.SMORFIA_DATA[n-1];
+ if(!item){
+  if(stageLine){stageLine.innerHTML="";stageLine.classList.add("hidden");}
+  if(playerLine){playerLine.innerHTML="";playerLine.classList.add("hidden");}
+  return;
+ }
+ const meaning=escapeHtml(item.meaning||"");
+ const joke=escapeHtml(item.joke||"");
+ if(stageLine){
+  stageLine.innerHTML='<span class="smorfia-label">SMORFIA NAPOLETANA · '+n+'</span><strong class="smorfia-meaning">'+meaning+'</strong><span class="smorfia-joke">'+joke+'</span>';
+  stageLine.classList.remove("hidden");
+ }
+ if(playerLine){
+  playerLine.innerHTML='<strong>'+meaning+'</strong><span>'+joke+'</span>';
+  playerLine.classList.remove("hidden");
+ }
+}
+
 function renderBoard(numbers){
  const set=new Set(numbers||[]),board=$("board"),display=$("drawDisplay");
  board.innerHTML="";
