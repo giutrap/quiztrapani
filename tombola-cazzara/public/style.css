@@ -1338,6 +1338,8 @@
 
 /* Modalità classica: stessa console Live, senza i pannelli multiplayer. */
 .classic-btn{background:#f4c542;color:#171329}
+.classic-mode{font-family:"Nunito Sans","DM Sans",sans-serif}
+.classic-mode .btn,.classic-mode .field-label,.classic-mode .jingle-play,.classic-mode .classic-prize-grid button{font-family:"Nunito Sans","DM Sans",sans-serif}
 .classic-mode main{max-width:1800px}
 .classic-mode .host-layout{grid-template-columns: minmax(150px, .72fr) minmax(205px, .95fr) minmax(0, 4fr);gap:10px;align-items:stretch}
 .classic-mode .host-sidebar,.classic-mode .qr-actions,.classic-mode .code-label,.classic-mode #roomCode,.classic-mode .muted + .muted{display:none!important}
