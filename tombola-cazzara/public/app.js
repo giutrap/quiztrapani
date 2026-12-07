@@ -1,6 +1,7 @@
 const socket=io();
 const $=id=>document.getElementById(id);
 let role=null,code=null,hostKey=null,playerId=null,playerCards=[],drawn=[],markedNumbers=[],lastNumber=null;
+let classicMode=false,classicTimer=null,classicFinished=false;
 const sections=["home","host","join","player"];
 
 /* Musica suspense del riepilogo: avvio e arresto esclusivamente manuali. */
@@ -249,6 +250,31 @@ function renderState(g){
   else $("timer").classList.add("hidden");
 }
 
+function drawClassicNumber(){
+ if(classicFinished||drawn.length>=90)return;
+ const duration=Math.max(5,Number($("duration").value)||5);
+ $("drawBtn").disabled=true;$("drawBtn").textContent="⏳ ESTRAZIONE IN CORSO…";
+ $("stageCaption").textContent="IL DESTINO STA DECIDENDO";
+ let left=duration;$("timer").classList.remove("hidden");$("timer").textContent=left;
+ startDrawRoll();
+ const tick=()=>{left--;if(left>0){$("timer").textContent=left;classicTimer=setTimeout(tick,1000);return;}
+ stopDrawRoll();$("timer").classList.add("hidden");
+ const remaining=Array.from({length:90},(_,i)=>i+1).filter(n=>!drawn.includes(n));
+ if(!remaining.length){$("hostMessage").textContent="Tutti i 90 numeri sono usciti.";return;}
+ const values=new Uint32Array(1);crypto.getRandomValues(values);const number=remaining[values[0]%remaining.length];
+ drawn.push(number);lastNumber=number;
+ $("stageNumber").textContent=number;renderSmorfia(number);
+ $("stageCaption").textContent="IL NUMERO È USCITO. CONTROLLATE LE CARTELLE!";
+ $("drawCount").textContent=drawn.length+" / 90 estratti";
+ $("history").innerHTML=drawn.slice(-8).reverse().map(n=>"<span>"+n+"</span>").join("");
+ renderBoard(drawn);
+ $("drawBtn").disabled=drawn.length>=90;
+ $("drawBtn").textContent=drawn.length>=90?"90 NUMERI: SIPARIO":"🎱 ESTRAI IL PROSSIMO NUMERO";
+ $("hostMessage").textContent="È uscito il "+number+". Segnatelo sulle cartelle!";
+ };
+ classicTimer=setTimeout(tick,1000);
+}
+
 async function inspectWin(winId){
  if(!winId){$("hostMessage").textContent="Questa vincita è precedente all'attivazione della verifica. Le nuove saranno consultabili.";return;}
  const result=await request("host:verifyWin",{code,hostKey,winId});
@@ -284,7 +310,29 @@ function renderCards(available,marks){
   }).join("")}</div></article>`).join("");
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-$("hostBtn").onclick=async()=>{
+$("classicBtn").onclick=()=>{
+  role="classic";classicMode=true;classicFinished=false;code=null;hostKey=null;drawn=[];lastNumber=null;
+  document.body.classList.add("classic-mode");
+  $("roomCode").textContent="CARTELLE STAMPATE";
+  $("qr").classList.add("hidden");$("qrPlaceholder").classList.add("hidden");
+  $("classicPrizes").classList.remove("hidden");
+  $("drawCount").textContent="0 / 90 estratti";
+  $("stageNumber").textContent="?";$("stageCaption").textContent="SIAMO TUTTI IN ATTESA";
+  $("history").innerHTML='<span class="muted">Ancora nessun numero. Che ansia.</span>';
+  $("duration").value="5";$("drawBtn").disabled=false;$("drawBtn").textContent="🎱 ESTRAI IL PROSSIMO NUMERO";
+  $("finishBtn").disabled=false;$("newGameBtn").classList.add("hidden");
+  $("hostMessage").textContent="MODALITÀ CLASSICA · Usa le cartelle cartacee. Ogni numero viene estratto una sola volta; non è possibile annullare un’estrazione.";
+  renderBoard([]);show("host");unlockWinAudio();
+  if(ambienceReady&&!ambienceOn)toggleAmbience(true);
+ };
+ document.querySelectorAll("[data-prize]").forEach(button=>button.addEventListener("click",()=>{
+  if(role!=="classic")return;
+  const prize=button.dataset.prize;
+  const jingles={Cinquina:9,TOMBOLA:10,TOMBOLINO:13};
+  if(jingles[prize]!==undefined&&jingleAudio[jingles[prize]]){jingleAudio.forEach(a=>{a.pause();a.currentTime=0;});jingleAudio[jingles[prize]].play().catch(()=>{});}
+  $("hostMessage").textContent="🏆 "+prize+" ANNUNCIATO DAL CONDUTTORE · Verifica sulla cartella cartacea.";
+ }));
+ $("hostBtn").onclick=async()=>{
   role="host"; unlockWinAudio(); if(ambienceReady&&!ambienceOn)toggleAmbience(true); const r=await request("host:create",{});
   if(!r.ok)return alert("Non riesco a creare la partita");
   code=r.code;hostKey=r.hostKey;localStorage.setItem("tc_host",JSON.stringify({code,hostKey}));
@@ -320,13 +368,14 @@ $("enterBtn").onclick=async()=>{
 $("drawBtn").onclick=async()=>{
   unlockWinAudio();
   startDrawRoll();
+  if(role==="classic"){drawClassicNumber();return;}
   const r=await request("host:draw",{code,hostKey});
   if(!r.ok){stopDrawRoll();$("hostMessage").textContent=r.error;}
   else $("hostMessage").textContent="Bocce in movimento. Vietato sbirciare.";
 };
-$("duration").onchange=async()=>{const r=await request("host:duration",{code,hostKey,duration:$("duration").value});if(!r.ok)$("hostMessage").textContent=r.error;};
-$("finishBtn").onclick=async()=>{if(confirm("Vuoi davvero chiudere la partita?")){const r=await request("host:finish",{code,hostKey});if(r.ok){$("hostMessage").textContent="Partita chiusa. Il banco ringrazia."; $("newGameBtn").classList.remove("hidden"); $("finishBtn").disabled=true;}}};
-$("newGameBtn").onclick=()=>{localStorage.removeItem("tc_host");role=null;code=null;hostKey=null;playerId=null;playerCards=[];drawn=[];lastNumber=null;$("newGameBtn").classList.add("hidden");$("finishBtn").disabled=false;$("hostMessage").textContent="";show("home");};
+$("duration").onchange=async()=>{if(role==="classic")return;const r=await request("host:duration",{code,hostKey,duration:$("duration").value});if(!r.ok)$("hostMessage").textContent=r.error;};
+$("finishBtn").onclick=async()=>{if(!confirm("Vuoi davvero chiudere la partita?"))return;if(role==="classic"){classicFinished=true;if(classicTimer)clearTimeout(classicTimer);stopDrawRoll();$("timer").classList.add("hidden");$("drawBtn").disabled=true;$("hostMessage").textContent="Partita classica chiusa. Nessun altro numero verrà estratto.";$("newGameBtn").classList.remove("hidden");$("finishBtn").disabled=true;return;}const r=await request("host:finish",{code,hostKey});if(r.ok){$("hostMessage").textContent="Partita chiusa. Il banco ringrazia."; $("newGameBtn").classList.remove("hidden"); $("finishBtn").disabled=true;}};
+$("newGameBtn").onclick=()=>{if(classicTimer)clearTimeout(classicTimer);classicTimer=null;classicMode=false;classicFinished=false;document.body.classList.remove("classic-mode");$("classicPrizes").classList.add("hidden");localStorage.removeItem("tc_host");role=null;code=null;hostKey=null;playerId=null;playerCards=[];drawn=[];lastNumber=null;$("newGameBtn").classList.add("hidden");$("finishBtn").disabled=false;$("hostMessage").textContent="";show("home");};
 socket.on("host:near-finish",candidates=>{
  if(role!=="host")return;
  const box=$("nearFinish");
