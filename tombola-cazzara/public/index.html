@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#171329"><meta name="description" content="Tombola Cazzara — Anthurium Team"><title>TOMBOLA CAZZARA · Anthurium Team</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=20261201-3">
+  <link rel="stylesheet" href="/style.css?v=20261207-3">
 </head>
 <body>
   <div class="grain"></div>
@@ -42,7 +42,8 @@
         </div>
         <div class="panel control-panel">
           <div class="code-label">CODICE PARTITA</div><div id="roomCode" class="room-code">------</div>
-          <div class="qr-actions"><div id="qrWrap" class="qr-wrap"><div id="qrPlaceholder">QR CODE<br>IN ARRIVO</div><img id="qr" alt="QR code per entrare" class="hidden"></div><button id="summaryBtn" type="button" class="btn secondary summary-btn">🔊 RIEPILOGO NUMERI</button></div>
+          <div class="qr-actions"><div id="qrWrap" class="qr-wrap"><div id="qrPlaceholder">QR CODE<br>IN ARRIVO</div><img id="qr" alt="QR code per entrare" class="hidden"></div><button id="summaryBtn" type="button" class="btn secondary summary-btn">🔊 RIEPILOGO NUMERI</button>
+            <button id="suspenseBtn" type="button" class="btn secondary summary-btn">🎵 AVVIA MUSICA SUSPENSE</button></div>
           <p class="muted">Inquadra il codice o condividi il numero con i giocatori.</p>
           <label class="field-label" for="duration">Secondi di suspense (minimo 5)</label>
           <select id="duration"><option value="5">5 secondi</option><option value="15">15 secondi</option><option value="20">20 secondi</option><option value="30">30 secondi</option><option value="45">45 secondi</option><option value="60">60 secondi</option></select>
@@ -108,5 +109,5 @@
     </div>
   </main>
   <footer>FATTA CON POCA SERIETÀ E TANTA TECNOLOGIA · TOMBOLA CAZZARA</footer>
-  <script src="/socket.io/socket.io.js"></script><script src="/smorfia.js"></script><script src="/app.js?v=20261207-2"></script>
+  <script src="/socket.io/socket.io.js"></script><script src="/smorfia.js"></script><script src="/app.js?v=20261207-3"></script>
 </body></html>
