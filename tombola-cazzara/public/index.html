@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#171329"><meta name="description" content="Tombola Cazzara — Anthurium Team"><title>TOMBOLA CAZZARA · Anthurium Team</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=20261207-3">
+  <link rel="stylesheet" href="/style.css?v=20261207-classic1">
 </head>
 <body>
   <div class="grain"></div>
@@ -15,7 +15,7 @@
       <img src="/logo.webp" alt="Tombola Cazzara — Anthurium Team" class="hero-logo"><p class="eyebrow">LA TOMBOLA COME NON L'AVETE MAI SUBITA</p>
       <h1>CHI NON<br>ESCE <em>PERDE.</em></h1>
       <p class="intro">Una console, un codice, un mucchio di cartelle e una quantità discutibile di fortuna.</p>
-      <div class="choice"><button id="hostBtn" class="btn primary">🎤 ORGANIZZA LA PARTITA</button><button id="demoBtn" class="btn demo-btn">🎲 PARTITA DI PROVA</button><button id="joinBtn" class="btn secondary">📱 ENTRA A GIOCARE</button></div>
+      <div class="choice"><button id="hostBtn" class="btn primary">🎤 ORGANIZZA LA PARTITA · LIVE</button><button id="classicBtn" class="btn classic-btn">🎱 TOMBOLA CLASSICA · CARTELLE STAMPATE</button><button id="demoBtn" class="btn demo-btn">🎲 PARTITA DI PROVA</button><button id="joinBtn" class="btn secondary">📱 ENTRA A GIOCARE</button></div>
       <p class="small">Nessuna app da installare. Basta il browser e un po' di faccia tosta.</p>
     </section>
     <section id="host" class="hidden">
@@ -49,6 +49,7 @@
           <label class="field-label" for="duration">Secondi di suspense (minimo 5)</label>
           <select id="duration"><option value="5">5 secondi</option><option value="15">15 secondi</option><option value="20">20 secondi</option><option value="30">30 secondi</option><option value="45">45 secondi</option><option value="60">60 secondi</option></select>
           <button id="drawBtn" class="btn primary draw-btn">🎱 ESTRAI IL PROSSIMO NUMERO</button>
+          <div id="classicPrizes" class="classic-prizes hidden"><strong>PREMI AL TAVOLO · DICHIARAZIONE MANUALE</strong><div class="classic-prize-grid"><button type="button" data-prize="Ambo">AMBO</button><button type="button" data-prize="Terno">TERNO</button><button type="button" data-prize="Quaterna">QUATERNA</button><button type="button" data-prize="Cinquina">CINQUINA</button><button type="button" data-prize="TOMBOLA">TOMBOLA</button><button type="button" data-prize="TOMBOLINO">TOMBOLINO</button></div><p>Le vincite si verificano sulle cartelle cartacee: la console registra solo l’annuncio del conduttore.</p></div>
           <div class="ambience-panel">
             <div class="ambience-head"><strong>ATMOSFERA DI GIOCO</strong><span id="ambienceStatus">Carica la traccia una volta: la ricorderemo su questo browser</span></div>
             <div class="ambience-controls">
@@ -110,5 +111,5 @@
     </div>
   </main>
   <footer>FATTA CON POCA SERIETÀ E TANTA TECNOLOGIA · TOMBOLA CAZZARA</footer>
-  <script src="/socket.io/socket.io.js"></script><script src="/smorfia.js"></script><script src="/app.js?v=20261207-3"></script>
+  <script src="/socket.io/socket.io.js"></script><script src="/smorfia.js"></script><script src="/app.js?v=20261207-classic1"></script>
 </body></html>
