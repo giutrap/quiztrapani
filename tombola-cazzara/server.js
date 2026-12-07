@@ -79,8 +79,23 @@ function publicGame(g) {
     wins:g.wins
   };
 }
+function nearFinishPlayers(g) {
+  const drawn=new Set(g.drawn);
+  const candidates=[];
+  for (const p of g.players.values()) {
+    p.cards.forEach((card,index)=>{
+      const numbers=card.flat().filter(n=>n!==null);
+      const missing=numbers.filter(n=>!drawn.has(n)).length;
+      if (missing===1 || missing===2) {
+        candidates.push({nickname:p.nickname,card:index+1,missing});
+      }
+    });
+  }
+  return candidates.sort((a,b)=>a.missing-b.missing||a.nickname.localeCompare(b.nickname)||a.card-b.card);
+}
 function emitState(g) {
   io.to(g.code).emit("game:state", publicGame(g));
+  if (g.hostSocket) io.to(g.hostSocket).emit("host:near-finish", nearFinishPlayers(g));
   for (const p of g.players.values()) {
     const s=io.sockets.sockets.get(p.socketId);
     if (s) s.emit("player:cards", { cards:p.cards, drawn:g.drawn, marks:p.marks||[] });
