@@ -27,8 +27,8 @@ if (fs.existsSync(soundArchive)) {
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/health", (_req, res) => res.json({ ok: true, app: "Tombola Cazzara" }));
 
-function code6() { return String(Math.floor(100000 + Math.random() * 900000)); }
-function shuffle(a) { for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function code6() { return String(crypto.randomInt(100000, 1000000)); }
+function shuffle(a) { for (let i=a.length-1;i>0;i--) { const j=crypto.randomInt(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function makeCard() {
   let matrix, counts;
   for (let tries=0; tries<2000; tries++) {
@@ -39,6 +39,9 @@ function makeCard() {
       cols.forEach(c=>{ matrix[r][c]=true; counts[c]++; });
     }
     if (counts.every(n=>n>=1 && n<=3)) break;
+  }
+  if (!counts || !counts.every(n=>n>=1 && n<=3)) {
+    throw new Error("Impossibile generare una cartella valida dopo 2000 tentativi");
   }
   const card = matrix.map(row=>row.map(()=>null));
   for (let c=0;c<9;c++) {
@@ -140,7 +143,7 @@ function finishDraw(g) {
 function startDraw(g) {
   if (g.status!=="ready" || g.drawn.length>=90) return false;
   const remaining=Array.from({length:90},(_,i)=>i+1).filter(n=>!g.drawn.includes(n));
-  g.pendingNumber=remaining[Math.floor(Math.random()*remaining.length)];
+  g.pendingNumber=remaining[crypto.randomInt(remaining.length)];
   g.status="suspense";
   g.timerEndsAt=Date.now()+g.duration*1000;
   g.suspense=g.duration;
